@@ -1,9 +1,11 @@
 import './components';
+import './utilities/ha-card';
 import './utilities/ha-icon';
 
 import { NavBarCard } from './nav-bar-card/nav-bar-card';
 import { NetworkCard } from './network-card/network-card';
 import { HomeAssistant } from './utilities/types';
+import { BatteryCard } from './battery-card/battery-card';
 
 const BINARY_SENSOR_CONNECTION = 'binary_sensor.connection';
 const DEVICE_TRACKER_DISCONNECTED = 'device_tracker.disconnected';
@@ -11,6 +13,8 @@ const DEVICE_TRACKER_FRITZ_BOX = 'device_tracker.fritz_box';
 const DEVICE_TRACKER_OPEN_WRT = 'device_tracker.open_wrt';
 const LIGHT_HUE = 'light.hue';
 const FRITZ_SMART = 'fritz_smart';
+const SENSOR_BATTERY = 'sensor.battery';
+const AREA = 'area';
 
 const HOME_ASSISTANT = {
   connection: {
@@ -63,13 +67,36 @@ const HOME_ASSISTANT = {
     fritz_smart: {
       state: 'string',
     },
+    'sensor.battery': {
+      state: '100',
+      attributes: {
+        device_class: 'battery',
+      },
+    },
+    'sensor.battery_warn': {
+      state: '20',
+      attributes: {
+        device_class: 'battery',
+      },
+    },
+    'sensor.battery_error': {
+      state: '10',
+      attributes: {
+        device_class: 'battery',
+      },
+    },
   },
   devices: {
     fritz_smart: {
       id: FRITZ_SMART,
       model: 'string',
       identifiers: [['fritzbox']],
-      name_by_user: FRITZ_SMART,
+      name: FRITZ_SMART,
+    },
+    'sensor.battery': {
+      id: SENSOR_BATTERY,
+      area_id: AREA,
+      name: SENSOR_BATTERY,
     },
   },
   entities: {
@@ -93,8 +120,26 @@ const HOME_ASSISTANT = {
       entity_id: FRITZ_SMART,
       device_id: FRITZ_SMART,
     },
+    'sensor.battery': {
+      device_id: SENSOR_BATTERY,
+    },
+    'sensor.battery_warn': {
+      device_id: SENSOR_BATTERY,
+    },
+    'sensor.battery_error': {
+      device_id: SENSOR_BATTERY,
+    },
+  },
+  areas: {
+    area: {
+      name: AREA,
+    },
   },
 } as HomeAssistant;
+
+const batteryCard = document.querySelector<BatteryCard>('battery-card')!;
+batteryCard.setConfig({});
+batteryCard.hass = HOME_ASSISTANT;
 
 const navBarCard = document.querySelector<NavBarCard>('nav-bar-card')!;
 navBarCard.setConfig({});

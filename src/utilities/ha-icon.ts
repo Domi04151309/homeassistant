@@ -14,6 +14,7 @@ export class HaIcon extends LitElement {
       align-items: center;
       position: relative;
     }
+
     svg {
       display: block;
       width: 100%;

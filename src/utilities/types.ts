@@ -26,6 +26,7 @@ export interface HomeAssistant {
   states?: Record<string, HomeAssistantState | undefined>;
   devices?: Record<string, HomeAssistantDevice | undefined>;
   entities?: Record<string, HomeAssistantEntity | undefined>;
+  areas?: Record<string, HomeAssistantArea | undefined>;
 }
 
 export interface LovelaceConfigForm {
@@ -51,11 +52,17 @@ export interface HomeAssistantDevice {
   id?: string;
   model?: string;
   identifiers?: string[][];
+  name?: string;
   name_by_user?: string;
+  area_id?: string;
 }
 
 export interface HomeAssistantEntity {
   device_id?: string;
   entity_id?: string;
   platform?: string;
+}
+
+export interface HomeAssistantArea {
+  name?: string;
 }

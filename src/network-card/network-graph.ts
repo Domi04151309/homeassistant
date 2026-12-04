@@ -199,7 +199,7 @@ function pushFritzBoxNode(
 ): void {
   nodes.push({
     id: device.id ?? '',
-    name: device.name_by_user ?? UNKNOWN,
+    name: device.name_by_user ?? device.name ?? UNKNOWN,
     icon: getFritzSmartIcon(device),
     group: isActive ? 'device' : 'disconnected',
   });
