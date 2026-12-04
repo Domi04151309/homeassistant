@@ -94,7 +94,7 @@ export class NavBarCard extends LitElement {
 
     this.unsubscribeSidebar = await this.hass?.connection?.subscribeMessage(
       (message) => {
-        this.panelOrder = message?.value?.panelOrder ?? [];
+        this.panelOrder = message.value?.panelOrder ?? [];
         setPanelOrder(this.panelOrder);
       },
       { type: 'frontend/subscribe_user_data', key: 'sidebar' },
@@ -120,7 +120,7 @@ export class NavBarCard extends LitElement {
   connectedCallback(): void {
     super.connectedCallback();
 
-    this.subscribeSidebar();
+    void this.subscribeSidebar();
 
     this.observer = new IntersectionObserver(([entry]) => {
       this.setMenuButtonVisibility(!entry.isIntersecting);
@@ -148,14 +148,13 @@ export class NavBarCard extends LitElement {
     }
 
     if (changedProperties.has('hass') && !this.unsubscribeSidebar) {
-      this.subscribeSidebar();
+      void this.subscribeSidebar();
     }
   }
 
   render(): TemplateResult {
     const isAdmin = this.hass?.user?.is_admin ?? false;
-    const panels =
-      this.panelOrder?.map((key) => this.hass?.panels?.[key]) ?? [];
+    const panels = this.panelOrder.map((key) => this.hass?.panels?.[key]);
 
     const elements = [
       ...panels.slice(0, 5),

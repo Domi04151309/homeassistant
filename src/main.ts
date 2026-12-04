@@ -137,14 +137,14 @@ const HOME_ASSISTANT = {
   },
 } as HomeAssistant;
 
-const batteryCard = document.querySelector<BatteryCard>('battery-card')!;
+const batteryCard = document.querySelector('battery-card') as BatteryCard;
 batteryCard.setConfig({});
 batteryCard.hass = HOME_ASSISTANT;
 
-const navBarCard = document.querySelector<NavBarCard>('nav-bar-card')!;
+const navBarCard = document.querySelector('nav-bar-card') as NavBarCard;
 navBarCard.setConfig({});
 navBarCard.hass = HOME_ASSISTANT;
 
-const networkCard = document.querySelector<NetworkCard>('network-card')!;
+const networkCard = document.querySelector('network-card') as NetworkCard;
 networkCard.setConfig({ internet: BINARY_SENSOR_CONNECTION, ignore: [] });
 networkCard.hass = HOME_ASSISTANT;

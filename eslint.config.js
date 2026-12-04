@@ -6,10 +6,18 @@ import tseslint from 'typescript-eslint';
 import unicorn from 'eslint-plugin-unicorn';
 
 export default defineConfig({
-  files: ['src/**/*.{js,ts}'],
+  files: ['src/**/*.ts'],
   extends: [
     js.configs.recommended,
-    tseslint.configs.recommended,
-    unicorn.configs.recommended,
+    tseslint.configs.strictTypeChecked,
+    unicorn.configs.all,
   ],
+  languageOptions: {
+    parserOptions: {
+      project: ['./tsconfig.json'],
+    },
+  },
+  rules: {
+    'unicorn/consistent-arrow-return-style': 'off',
+  },
 });

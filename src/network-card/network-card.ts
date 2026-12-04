@@ -61,7 +61,7 @@ export class NetworkCard extends LitElement {
   }
 
   static getStubConfig(hass: HomeAssistant): NetworkCardConfig {
-    const states = Object.keys(hass?.states ?? {});
+    const states = Object.keys(hass.states ?? {});
 
     const internet =
       states.find(

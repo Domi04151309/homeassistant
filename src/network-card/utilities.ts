@@ -74,7 +74,5 @@ export function getFritzSmartIcon(device: HomeAssistantDevice): string {
 }
 
 export function getThemeColor(element: Element, variableName: string): string {
-  return (
-    getComputedStyle(element).getPropertyValue(variableName).trim() ?? '#000000'
-  );
+  return getComputedStyle(element).getPropertyValue(variableName).trim();
 }

@@ -62,6 +62,7 @@ export function createForceGraph(element: HTMLElement): ForceGraph {
   }
 
   // @ts-expect-error -- Wrong type definitions
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-call
   const graph = (ForceGraph()(element) as ForceGraph)
     .width(element.clientWidth)
     .height(element.clientHeight)
@@ -90,7 +91,7 @@ export function createForceGraph(element: HTMLElement): ForceGraph {
           textAngle = -(-Math.PI - textAngle);
         }
 
-        context.font = `${linkFontSize}px system-ui`;
+        context.font = `${linkFontSize.toString()}px system-ui`;
 
         const width = context.measureText(label).width + 4;
         const height = linkFontSize + 2;
@@ -156,7 +157,7 @@ export function createForceGraph(element: HTMLElement): ForceGraph {
         context.fill(icon);
         context.restore();
 
-        context.font = `${fontSize / globalScale}px system-ui`;
+        context.font = `${(fontSize / globalScale).toString()}px system-ui`;
         context.textAlign = 'center';
         context.textBaseline = 'top';
         context.fillStyle = getTextColor(node);
@@ -168,7 +169,9 @@ export function createForceGraph(element: HTMLElement): ForceGraph {
       },
     );
 
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-call
   graph.d3Force('charge')?.strength(-200);
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-call
   graph.d3Force('link')?.distance(100);
 
   return graph;

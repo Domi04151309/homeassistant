@@ -1,10 +1,10 @@
 import * as mdiIcons from '@mdi/js';
 
-const pathCache = new Map();
+const pathCache = new Map<string, Path2D>();
 
 export function getMdiPath(iconName: string): Path2D {
   if (pathCache.has(iconName)) {
-    return pathCache.get(iconName);
+    return pathCache.get(iconName) ?? new Path2D(mdiIcons.mdiHelp);
   }
 
   const camelCase = iconName

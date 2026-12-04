@@ -21,13 +21,9 @@ export function getNetworkGraph(
   hass: HomeAssistant,
   config: NetworkCardConfig,
 ): GraphData {
-  if (!hass || !config) {
-    return { nodes: [], links: [] };
-  }
-
-  const states = hass?.states ?? {};
-  const devices = Object.values(hass?.devices ?? {}) as HomeAssistantDevice[];
-  const entities = Object.values(hass?.entities ?? {}) as HomeAssistantEntity[];
+  const states = hass.states ?? {};
+  const devices = Object.values(hass.devices ?? {}) as HomeAssistantDevice[];
+  const entities = Object.values(hass.entities ?? {}) as HomeAssistantEntity[];
 
   const nodes: ExtendedNodeObject[] = [
     {
