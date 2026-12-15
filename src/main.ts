@@ -6,6 +6,7 @@ import { NavBarCard } from './nav-bar-card/nav-bar-card';
 import { NetworkCard } from './network-card/network-card';
 import { HomeAssistant } from './utilities/types';
 import { BatteryCard } from './battery-card/battery-card';
+import { UpdateCard } from './update-card/update-card';
 
 const BINARY_SENSOR_CONNECTION = 'binary_sensor.connection';
 const DEVICE_TRACKER_DISCONNECTED = 'device_tracker.disconnected';
@@ -14,6 +15,7 @@ const DEVICE_TRACKER_OPEN_WRT = 'device_tracker.open_wrt';
 const LIGHT_HUE = 'light.hue';
 const FRITZ_SMART = 'fritz_smart';
 const SENSOR_BATTERY = 'sensor.battery';
+const UPDATE_UPDATE = 'update.update';
 const AREA = 'area';
 
 const HOME_ASSISTANT = {
@@ -85,6 +87,13 @@ const HOME_ASSISTANT = {
         device_class: 'battery',
       },
     },
+    'update.update': {
+      attributes: {
+        title: UPDATE_UPDATE,
+        installed_version: UPDATE_UPDATE,
+        latest_version: UPDATE_UPDATE,
+      },
+    },
   },
   devices: {
     fritz_smart: {
@@ -148,3 +157,7 @@ navBarCard.hass = HOME_ASSISTANT;
 const networkCard = document.querySelector('network-card') as NetworkCard;
 networkCard.setConfig({ internet: BINARY_SENSOR_CONNECTION, ignore: [] });
 networkCard.hass = HOME_ASSISTANT;
+
+const updateCard = document.querySelector('update-card') as UpdateCard;
+updateCard.setConfig({});
+updateCard.hass = HOME_ASSISTANT;

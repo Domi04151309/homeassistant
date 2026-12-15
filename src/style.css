@@ -43,7 +43,10 @@ html {
 }
 
 body {
+  display: flex;
+  flex-direction: column;
   max-width: 70vw;
   margin: auto;
   padding: 1rem;
+  gap: 1rem;
 }
