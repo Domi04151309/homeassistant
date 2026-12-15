@@ -116,5 +116,5 @@ globalThis.customCards.push({
   type: 'battery-card',
   name: 'Battery card',
   description: 'Shows battery levels.',
-  preview: false,
+  preview: true,
 });
