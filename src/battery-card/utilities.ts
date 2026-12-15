@@ -1,4 +1,5 @@
 import { HomeAssistant } from '../utilities/types';
+import { BatteryCardConfig } from './battery-card';
 
 export const NONE = 'None';
 
@@ -14,6 +15,7 @@ export interface BatteryItem {
 
 export function getBatteryItems(
   hass: HomeAssistant | undefined,
+  config: BatteryCardConfig | undefined,
 ): BatteryItem[] {
   if (!hass?.states) {
     return [];
@@ -24,7 +26,8 @@ export function getBatteryItems(
   for (const [entityId, state] of Object.entries(hass.states)) {
     if (
       !entityId.startsWith('sensor.') ||
-      state?.attributes?.device_class !== 'battery'
+      state?.attributes?.device_class !== 'battery' ||
+      config?.ignore.includes(entityId)
     ) {
       continue;
     }

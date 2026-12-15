@@ -147,7 +147,7 @@ const HOME_ASSISTANT = {
 } as HomeAssistant;
 
 const batteryCard = document.querySelector('battery-card') as BatteryCard;
-batteryCard.setConfig({});
+batteryCard.setConfig({ ignore: [] });
 batteryCard.hass = HOME_ASSISTANT;
 
 const navBarCard = document.querySelector('nav-bar-card') as NavBarCard;

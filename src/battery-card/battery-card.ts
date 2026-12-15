@@ -8,19 +8,40 @@ import type {
 import { getBatteryItems } from './utilities';
 import { cardSize, gridOptions, styles } from '../common/list-card';
 
+export interface BatteryCardConfig {
+  ignore: string[];
+}
+
 @customElement('battery-card')
 export class BatteryCard extends LitElement {
   static styles: CSSResult = styles;
 
   static getConfigForm(): LovelaceConfigForm {
     return {
-      schema: [],
+      schema: [
+        {
+          name: 'ignore',
+          required: false,
+          selector: {
+            entity: {
+              domain: 'sensor',
+              device_class: 'battery',
+              multiple: true,
+            },
+          },
+        },
+      ],
     };
+  }
+
+  static getStubConfig(): BatteryCardConfig {
+    return { ignore: [] };
   }
 
   @property({ attribute: false }) public hass: HomeAssistant | undefined =
     undefined;
-  @property({ type: Object }) public config: object | undefined = undefined;
+  @property({ type: Object }) public config: BatteryCardConfig | undefined =
+    undefined;
 
   private openMoreInfo(entityId: string): void {
     this.dispatchEvent(
@@ -33,7 +54,7 @@ export class BatteryCard extends LitElement {
   }
 
   render(): TemplateResult {
-    const items = getBatteryItems(this.hass);
+    const items = getBatteryItems(this.hass, this.config);
 
     const elements = items.map(
       (item) => html`
@@ -59,7 +80,7 @@ export class BatteryCard extends LitElement {
     `;
   }
 
-  setConfig(config: object): void {
+  setConfig(config: BatteryCardConfig): void {
     this.config = config;
   }
 
