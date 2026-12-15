@@ -1,6 +1,7 @@
 import { HomeAssistant } from '../utilities/types';
 
 export interface UpdateItem {
+  entityId: string;
   icon: string;
   name: string;
   installed: string;
@@ -25,6 +26,7 @@ export function getUpdateItems(hass: HomeAssistant | undefined): UpdateItem[] {
     const hasUpdate = installed !== latest;
 
     items.push({
+      entityId,
       icon: hasUpdate ? 'mdi:update' : 'mdi:check',
       name:
         state?.attributes?.title ??

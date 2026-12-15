@@ -22,6 +22,16 @@ export class UpdateCard extends LitElement {
     undefined;
   @property({ type: Object }) public config: object | undefined = undefined;
 
+  private openMoreInfo(entityId: string): void {
+    this.dispatchEvent(
+      new CustomEvent('hass-more-info', {
+        detail: { entityId },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
   render(): TemplateResult {
     const items = getUpdateItems(this.hass);
 
@@ -32,7 +42,12 @@ export class UpdateCard extends LitElement {
         : item.latest;
 
       return html`
-        <div class="item">
+        <div
+          class="item"
+          @click=${() => {
+            this.openMoreInfo(item.entityId);
+          }}
+        >
           <div class="icon ${item.severity}">
             <ha-icon .icon=${item.icon}></ha-icon>
           </div>

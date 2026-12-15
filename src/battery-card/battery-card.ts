@@ -22,12 +22,27 @@ export class BatteryCard extends LitElement {
     undefined;
   @property({ type: Object }) public config: object | undefined = undefined;
 
+  private openMoreInfo(entityId: string): void {
+    this.dispatchEvent(
+      new CustomEvent('hass-more-info', {
+        detail: { entityId },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
   render(): TemplateResult {
     const items = getBatteryItems(this.hass);
 
     const elements = items.map(
       (item) => html`
-        <div class="item">
+        <div
+          class="item"
+          @click=${() => {
+            this.openMoreInfo(item.entityId);
+          }}
+        >
           <div class="icon ${item.severity}">${item.level}&nbsp;%</div>
           <div>
             <div class="primary">${item.name}</div>

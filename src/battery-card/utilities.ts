@@ -5,6 +5,7 @@ export const NONE = 'None';
 export type BatterySeverity = '' | 'warn' | 'error';
 
 export interface BatteryItem {
+  entityId: string;
   level: number;
   name: string;
   area: string;
@@ -54,6 +55,7 @@ export function getBatteryItems(
     }
 
     items.push({
+      entityId,
       level,
       name,
       area,
