@@ -48,6 +48,10 @@ export function getMacIcon(mac: string): string {
       return 'mdi:puzzle-outline';
     }
 
+    case '2C:10:C1': {
+      return 'mdi:gamepad-variant';
+    }
+
     default: {
       return UNKNOWN_ICON;
     }
