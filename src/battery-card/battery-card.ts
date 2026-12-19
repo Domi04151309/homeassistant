@@ -80,8 +80,11 @@ export class BatteryCard extends LitElement {
     `;
   }
 
-  setConfig(config: BatteryCardConfig): void {
-    this.config = config;
+  setConfig(config: Partial<BatteryCardConfig>): void {
+    this.config = {
+      ignore: [],
+      ...config,
+    };
   }
 
   getCardSize(): number {
