@@ -128,7 +128,7 @@ export class NetworkCard extends LitElement {
   private initializeResizeObserver(): void {
     const container = this.shadowRoot?.getElementById('graph');
 
-    if (!container) {
+    if (!container || this.resizeObserver) {
       return;
     }
 
@@ -150,6 +150,17 @@ export class NetworkCard extends LitElement {
     this.initializeResizeObserver();
   }
 
+  connectedCallback(): void {
+    super.connectedCallback();
+
+    if (!this.hasUpdated) {
+      return;
+    }
+
+    this.initializeGraph();
+    this.initializeResizeObserver();
+  }
+
   updated(changedProperties: PropertyValues): void {
     super.updated(changedProperties);
 
@@ -165,9 +176,8 @@ export class NetworkCard extends LitElement {
   disconnectedCallback(): void {
     super.disconnectedCallback();
 
-    if (this.resizeObserver) {
-      this.resizeObserver.disconnect();
-    }
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = undefined;
   }
 
   render(): TemplateResult {
