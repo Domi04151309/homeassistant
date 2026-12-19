@@ -7,6 +7,7 @@ import { NetworkCard } from './network-card/network-card';
 import { HomeAssistant } from './utilities/types';
 import { BatteryCard } from './battery-card/battery-card';
 import { UpdateCard } from './update-card/update-card';
+import { WeatherCard } from './weather-card/weather-card';
 
 const BINARY_SENSOR_CONNECTION = 'binary_sensor.connection';
 const DEVICE_TRACKER_DISCONNECTED = 'device_tracker.disconnected';
@@ -16,6 +17,7 @@ const LIGHT_HUE = 'light.hue';
 const FRITZ_SMART = 'fritz_smart';
 const SENSOR_BATTERY = 'sensor.battery';
 const UPDATE_UPDATE = 'update.update';
+const WEATHER_WEATHER = 'weather.weather';
 const AREA = 'area';
 
 const HOME_ASSISTANT = {
@@ -94,6 +96,10 @@ const HOME_ASSISTANT = {
         latest_version: UPDATE_UPDATE,
       },
     },
+    'weather.weather': {
+      entity_id: WEATHER_WEATHER,
+      state: 'snowy-rainy',
+    },
   },
   devices: {
     fritz_smart: {
@@ -161,3 +167,7 @@ networkCard.hass = HOME_ASSISTANT;
 const updateCard = document.querySelector('update-card') as UpdateCard;
 updateCard.setConfig({});
 updateCard.hass = HOME_ASSISTANT;
+
+const weatherCard = document.querySelector('weather-card') as WeatherCard;
+weatherCard.setConfig({ forecast: WEATHER_WEATHER });
+weatherCard.hass = HOME_ASSISTANT;

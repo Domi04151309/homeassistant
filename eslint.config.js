@@ -19,5 +19,6 @@ export default defineConfig({
   },
   rules: {
     'unicorn/consistent-arrow-return-style': 'off',
+    'unicorn/no-nested-ternary': 'off',
   },
 });
