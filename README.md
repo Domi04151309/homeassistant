@@ -4,10 +4,16 @@ Custom Lovelace cards built with TypeScript, Lit, and Vite.
 
 ## Included cards
 
-- **Network card** (`network-card`):
-  - Renders the home assistant network and connected devices as an interactive force-directed graph.
+- **Battery card** (`battery-card`):
+  - Shows battery levels and areas for battery sensors.
 - **Navigation bar** (`nav-bar-card`):
-  - Renders a fixed bottom navigation bar from the user's home assistant sidebar panels, plus settings or profile.
+  - Renders a fixed bottom navigation bar from the user's Home Assistant sidebar panels, plus settings or profile.
+- **Network card** (`network-card`):
+  - Renders the Home Assistant network and connected devices as an interactive force-directed graph.
+- **Update card** (`update-card`):
+  - Lists available Home Assistant updates and installed and latest versions.
+- **Weather card** (`weather-card`):
+  - Displays the current weather condition selected by a weather entity.
 
 The repository also includes a small standalone preview in `index.html`. The preview uses mock home assistant data from `src/main.ts`, so it can be developed without a running home assistant instance.
 
