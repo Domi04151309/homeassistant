@@ -17,6 +17,7 @@ import {
   UNKNOWN,
   UNKNOWN_ICON,
 } from './utilities.js';
+import { CONFIG } from './config.js';
 
 export function getNetworkGraph(
   hass: HomeAssistant,
@@ -45,40 +46,18 @@ export function getNetworkGraph(
       icon: 'mdi:signal-cellular-3',
       group: 'hub',
     },
+    ...structuredClone(CONFIG[config.installation].nodes),
   ];
 
   const links = [
     { source: 'FRITZ!Box', target: 'FRITZ!Smart', label: 'internal' },
+    ...structuredClone(CONFIG[config.installation].links),
   ];
 
   const hasUplink = states[config.internet]?.state === 'on';
 
   if (hasUplink) {
     links.push({ source: 'Internet', target: 'FRITZ!Box', label: 'WAN' });
-  }
-
-  const hasOpenWrt = entities.some((entity) => entity.platform === 'luci');
-
-  if (hasOpenWrt) {
-    nodes.push({
-      id: 'OpenWrt',
-      name: 'OpenWrt',
-      icon: 'mdi:router-wireless',
-      group: 'hub',
-    });
-    links.push({ source: 'FRITZ!Box', target: 'OpenWrt', label: 'LAN' });
-  }
-
-  const hasHue = entities.some((entity) => entity.platform === 'hue');
-
-  if (hasHue) {
-    nodes.push({
-      id: 'Philips-Hue',
-      name: 'Philips-Hue',
-      icon: 'mdi:square-rounded',
-      group: 'hub',
-    });
-    links.push({ source: 'OpenWrt', target: 'Philips-Hue', label: 'LAN' });
   }
 
   // Fritz, luci, and hue integration
@@ -146,6 +125,9 @@ function pushFritzNode(
   nodes: ExtendedNodeObject[],
   links: ExtendedLinkObject[],
 ): void {
+  const connectedTo = state.attributes?.connected_to ?? 'FRITZ!Box';
+  const source = connectedTo === 'fritz.box' ? 'FRITZ!Box' : connectedTo;
+
   nodes.push({
     id: state.entity_id ?? '',
     name: state.attributes?.host_name ?? UNKNOWN,
@@ -154,7 +136,7 @@ function pushFritzNode(
   });
 
   links.push({
-    source: 'FRITZ!Box',
+    source,
     target: state.entity_id ?? '',
     label: state.attributes?.connection_type ?? UNKNOWN,
   });
@@ -212,6 +194,7 @@ function pushFritzBoxNode(
     icon: getFritzSmartIcon(device),
     group: isActive ? 'device' : 'disconnected',
   });
+
   links.push({
     source: 'FRITZ!Smart',
     target: device.id ?? '',

@@ -18,6 +18,7 @@ import ForceGraph from 'force-graph';
 import { ExtendedNodeObject } from './utilities.js';
 
 export interface NetworkCardConfig {
+  installation: 'home' | 'parents';
   internet: string;
   ignore: string[];
 }
@@ -46,6 +47,20 @@ export class NetworkCard extends LitElement {
   static getConfigForm(): LovelaceConfigForm {
     return {
       schema: [
+        {
+          name: 'installation',
+          required: true,
+          selector: {
+            select: {
+              mode: 'box',
+              box_max_columns: 2,
+              options: [
+                { label: 'Home', value: 'home' },
+                { label: 'Parents', value: 'parents' },
+              ],
+            },
+          },
+        },
         {
           name: 'internet',
           required: true,
@@ -79,6 +94,7 @@ export class NetworkCard extends LitElement {
     );
 
     return {
+      installation: 'home',
       internet,
       ignore,
     };
@@ -186,6 +202,7 @@ export class NetworkCard extends LitElement {
 
   setConfig(config: Partial<NetworkCardConfig>): void {
     this.config = {
+      installation: 'home',
       internet: '',
       ignore: [],
       ...config,
