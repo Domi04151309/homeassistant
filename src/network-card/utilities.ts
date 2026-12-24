@@ -71,6 +71,10 @@ export function getMacIcon(mac: string): string {
       return 'mdi:solar-power-variant';
     }
 
+    case 'B4:E2:5B': {
+      return 'mdi:printer';
+    }
+
     default: {
       return UNKNOWN_ICON;
     }
