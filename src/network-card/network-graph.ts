@@ -12,6 +12,7 @@ import {
   ExtendedLinkObject,
   ExtendedNodeObject,
   getFritzSmartIcon,
+  getFritzSmartLabel,
   getMacIcon,
   UNKNOWN,
   UNKNOWN_ICON,
@@ -120,7 +121,9 @@ export function getNetworkGraph(
   const fritzSmartDevices = new Set(
     devices.filter(
       (device) =>
-        device.model && device.identifiers?.some((id) => id[0] === 'fritzbox'),
+        device.model &&
+        device.model !== 'SmartHome Template' &&
+        device.identifiers?.some((id) => id[0] === 'fritzbox'),
     ),
   );
 
@@ -212,6 +215,6 @@ function pushFritzBoxNode(
   links.push({
     source: 'FRITZ!Smart',
     target: device.id ?? '',
-    label: 'DECT',
+    label: getFritzSmartLabel(device),
   });
 }

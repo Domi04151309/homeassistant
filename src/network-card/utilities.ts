@@ -27,13 +27,17 @@ export function getMacIcon(mac: string): string {
       return 'mdi:server';
     }
 
+    case '04:00:6E':
     case '30:E0:44':
     case '64:A2:F9':
-    case 'E8:D5:2B': {
+    case 'E8:D5:2B':
+    case 'FC:93:6B': {
       return 'mdi:cellphone';
     }
 
-    case '8C:55:4A': {
+    case '00:23:26':
+    case '8C:55:4A':
+    case '8C:73:6E': {
       return 'mdi:laptop';
     }
 
@@ -41,7 +45,9 @@ export function getMacIcon(mac: string): string {
       return 'mdi:washing-machine';
     }
 
+    case '00:D0:93':
     case '24:62:AB':
+    case '40:D6:3C':
     case '44:17:93':
     case '58:E6:C5':
     case '90:70:69': {
@@ -50,6 +56,19 @@ export function getMacIcon(mac: string): string {
 
     case '2C:10:C1': {
       return 'mdi:gamepad-variant';
+    }
+
+    case '24:78:23': {
+      return 'mdi:television';
+    }
+
+    case '80:99:E7': {
+      return 'mdi:disc-player';
+    }
+
+    case '00:15:BB':
+    case '00:40:AD': {
+      return 'mdi:solar-power-variant';
     }
 
     default: {
@@ -74,7 +93,15 @@ export function getFritzSmartIcon(device: HomeAssistantDevice): string {
     return 'mdi:blinds-horizontal';
   }
 
+  if (device.model?.includes('Philips')) {
+    return 'mdi:lightbulb';
+  }
+
   return UNKNOWN_ICON;
+}
+
+export function getFritzSmartLabel(device: HomeAssistantDevice): string {
+  return device.model?.includes('Philips') ? 'Zigbee' : 'DECT';
 }
 
 export function getThemeColor(element: Element, variableName: string): string {
