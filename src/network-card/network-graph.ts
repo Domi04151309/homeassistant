@@ -39,18 +39,6 @@ export function getNetworkGraph(
       group: 'hub',
     },
     {
-      id: 'OpenWrt',
-      name: 'OpenWrt',
-      icon: 'mdi:router-wireless',
-      group: 'hub',
-    },
-    {
-      id: 'Philips-Hue',
-      name: 'Philips-Hue',
-      icon: 'mdi:square-rounded',
-      group: 'hub',
-    },
-    {
       id: 'FRITZ!Smart',
       name: 'FRITZ!Smart',
       icon: 'mdi:signal-cellular-3',
@@ -59,15 +47,37 @@ export function getNetworkGraph(
   ];
 
   const links = [
-    { source: 'FRITZ!Box', target: 'OpenWrt', label: 'LAN' },
     { source: 'FRITZ!Box', target: 'FRITZ!Smart', label: 'internal' },
-    { source: 'OpenWrt', target: 'Philips-Hue', label: 'LAN' },
   ];
 
   const hasUplink = states[config.internet]?.state === 'on';
 
   if (hasUplink) {
     links.push({ source: 'Internet', target: 'FRITZ!Box', label: 'WAN' });
+  }
+
+  const hasOpenWrt = entities.some((entity) => entity.platform === 'luci');
+
+  if (hasOpenWrt) {
+    nodes.push({
+      id: 'OpenWrt',
+      name: 'OpenWrt',
+      icon: 'mdi:router-wireless',
+      group: 'hub',
+    });
+    links.push({ source: 'FRITZ!Box', target: 'OpenWrt', label: 'LAN' });
+  }
+
+  const hasHue = entities.some((entity) => entity.platform === 'hue');
+
+  if (hasHue) {
+    nodes.push({
+      id: 'Philips-Hue',
+      name: 'Philips-Hue',
+      icon: 'mdi:square-rounded',
+      group: 'hub',
+    });
+    links.push({ source: 'OpenWrt', target: 'Philips-Hue', label: 'LAN' });
   }
 
   // Fritz, luci, and hue integration
