@@ -25,6 +25,37 @@ export class AreaHeaderCard extends LitElement {
       margin-bottom: 24px;
     }
 
+    .background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: calc(25vh + var(--header-height) + 2 * 24px);
+      z-index: 0;
+      pointer-events: none;
+      background-image: var(--area-picture, none);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .background::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      background: linear-gradient(
+        0deg,
+        var(--primary-background-color),
+        color-mix(in srgb, var(--primary-background-color) 40%, transparent)
+      );
+    }
+
+    .temperature,
+    .humidity {
+      position: relative;
+      z-index: 1;
+    }
+
     .temperature {
       font-size: 3rem;
       font-weight: bold;
@@ -61,7 +92,13 @@ export class AreaHeaderCard extends LitElement {
       : '-- °C';
     const humidityDisplay = humidityState ? `${humidityState} %` : '-- %';
 
+    const picture = area?.picture?.replace(/\/512x512$/, '/original');
+
     return html`
+      <div
+        class="background"
+        style=${picture ? `--area-picture: url('${picture}')` : ''}
+      ></div>
       <div class="temperature">${temperatureDisplay}</div>
       <div class="humidity">${humidityDisplay}</div>
     `;
