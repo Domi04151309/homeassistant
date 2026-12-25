@@ -4,13 +4,34 @@ export function getCardTitle(
   hass: HomeAssistant,
   entity: HomeAssistantEntity | undefined,
   deviceName: string,
+  areaName = '',
 ): string | undefined {
   const friendlyName =
     hass.states?.[entity?.entity_id ?? '']?.attributes?.friendly_name;
+  let title = friendlyName;
 
-  return friendlyName?.startsWith(`${deviceName} `) === true
-    ? friendlyName.slice(deviceName.length).trimStart()
-    : friendlyName;
+  while (title !== undefined) {
+    const withoutDeviceName = removePrefix(title, `${deviceName} `);
+    const areaPrefix = areaName ? `${areaName} ` : '';
+    const withoutAreaName = removePrefix(withoutDeviceName, areaPrefix);
+
+    if (withoutAreaName === title) {
+      return title;
+    }
+
+    title = withoutAreaName;
+  }
+
+  return title;
+}
+
+export function removePrefix(title: string, prefix: string): string {
+  if (!prefix.endsWith(' ') || !title.startsWith(prefix)) {
+    return title;
+  }
+
+  const suffix = title.slice(prefix.length).trimStart();
+  return suffix || title;
 }
 
 export function findSharedPrefix(titles: string[]): string | undefined {
@@ -46,6 +67,7 @@ function findSupportedPrefix(
 
     const uniqueMatchingTitles = new Set(matchingTitles);
     if (
+      prefix.endsWith(' ') &&
       uniqueMatchingTitles.size > 1 &&
       matchingTitles.some(
         (candidate) => candidate.slice(length).trim().length > 0,

@@ -7,7 +7,7 @@ import {
   LovelaceSectionConfig,
   LovelaceViewConfig,
 } from '../utilities/types';
-import { findSharedPrefix, getCardTitle } from './utilities';
+import { findSharedPrefix, getCardTitle, removePrefix } from './utilities';
 
 export function generateView(
   hass: HomeAssistant,
@@ -25,7 +25,7 @@ export function generateView(
           b?.name_by_user ?? b?.name ?? '',
         ),
       )
-      .map((device) => generateSection(hass, device))
+      .map((device) => generateSection(hass, device, area?.name ?? ''))
       .filter((section) => section.cards?.length !== 0),
   };
 }
@@ -33,6 +33,7 @@ export function generateView(
 export function generateSection(
   hass: HomeAssistant,
   device: HomeAssistantDevice | undefined,
+  areaName = '',
 ): LovelaceSectionConfig {
   const entities = Object.values(hass.entities ?? {});
   const deviceName = device?.name_by_user ?? device?.name ?? '?';
@@ -51,12 +52,12 @@ export function generateSection(
 
   const sharedPrefix = findSharedPrefix(
     deviceEntities.map(
-      (entity) => getCardTitle(hass, entity, deviceName) ?? '',
+      (entity) => getCardTitle(hass, entity, deviceName, areaName) ?? '',
     ),
   );
 
   const cards = deviceEntities.map((entity) =>
-    generateCard(hass, entity, deviceName, sharedPrefix),
+    generateCard(hass, entity, deviceName, sharedPrefix, areaName),
   );
 
   let columnsInRow = 0;
@@ -78,7 +79,8 @@ export function generateSection(
 
   return {
     type: 'grid',
-    title: deviceName,
+    title:
+      removePrefix(deviceName, areaName ? `${areaName} ` : '') || undefined,
     cards,
   };
 }
@@ -88,26 +90,25 @@ export function generateCard(
   entity: HomeAssistantEntity | undefined,
   deviceName: string,
   sharedPrefix?: string,
+  areaName = '',
 ): LovelaceCardConfig {
   const entityId = entity?.entity_id ?? '';
   const friendlyName = hass.states?.[entityId]?.attributes?.friendly_name;
-  const isDeviceNameRemoved =
-    friendlyName?.startsWith(`${deviceName} `) === true;
-  const originalName = isDeviceNameRemoved
-    ? friendlyName.slice(deviceName.length).trimStart()
-    : undefined;
-  const title = originalName ?? friendlyName ?? '';
+  const title = getCardTitle(hass, entity, deviceName, areaName) ?? '';
+  const originalName =
+    friendlyName === undefined || title === friendlyName ? undefined : title;
+  const strippedSharedPrefix = sharedPrefix
+    ? removePrefix(title, sharedPrefix)
+    : title;
   const prefixRemovedName =
-    sharedPrefix && title.startsWith(sharedPrefix)
-      ? title.slice(sharedPrefix.length).trimStart()
-      : undefined;
-  const name = prefixRemovedName || originalName;
+    strippedSharedPrefix === title ? undefined : strippedSharedPrefix;
+  const name = prefixRemovedName ?? originalName;
   const displayTitle = name ?? title;
 
   return {
     type: 'tile',
     entity: entityId,
-    ...(name && { name }),
-    ...(displayTitle.length > 18 && { grid_options: { columns: 12 } }),
+    ...(name !== undefined && { name }),
+    ...(displayTitle.length > 16 && { grid_options: { columns: 12 } }),
   };
 }
