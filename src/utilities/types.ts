@@ -76,6 +76,8 @@ export interface HomeAssistantEntity {
 export interface HomeAssistantArea {
   area_id?: string;
   name?: string;
+  temperature_entity_id?: string;
+  humidity_entity_id?: string;
 }
 
 export interface LovelaceViewConfig {

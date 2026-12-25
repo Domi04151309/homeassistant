@@ -1,3 +1,5 @@
+import './area-header-card';
+
 import {
   HomeAssistant,
   HomeAssistantArea,
@@ -13,20 +15,33 @@ export function generateView(
   hass: HomeAssistant,
   area: HomeAssistantArea | undefined,
 ): LovelaceViewConfig {
+  const header: LovelaceCardConfig = {
+    type: 'grid',
+    column_span: 4,
+    cards: [
+      {
+        type: 'custom:area-header-card',
+        area: area?.area_id,
+      },
+    ],
+  };
+
+  const sections = Object.values(hass.devices ?? {})
+    .filter((device) => device?.area_id === area?.area_id)
+    .toSorted((a, b) =>
+      (a?.name_by_user ?? a?.name ?? '').localeCompare(
+        b?.name_by_user ?? b?.name ?? '',
+      ),
+    )
+    .map((device) => generateSection(hass, device, area?.name ?? ''))
+    .filter((section) => section.cards?.length !== 0);
+
   return {
     title: area?.name ?? '',
     path: area?.area_id,
     subview: false,
     type: 'sections',
-    sections: Object.values(hass.devices ?? {})
-      .filter((device) => device?.area_id === area?.area_id)
-      .toSorted((a, b) =>
-        (a?.name_by_user ?? a?.name ?? '').localeCompare(
-          b?.name_by_user ?? b?.name ?? '',
-        ),
-      )
-      .map((device) => generateSection(hass, device, area?.name ?? ''))
-      .filter((section) => section.cards?.length !== 0),
+    sections: [header, ...sections],
   };
 }
 
