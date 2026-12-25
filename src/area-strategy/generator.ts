@@ -77,6 +77,17 @@ export function generateSection(
     }
   }
 
+  if (cards.length % 2 === 1) {
+    const lastCard = cards.at(-1);
+
+    if (lastCard) {
+      lastCard.grid_options = {
+        ...lastCard.grid_options,
+        columns: 12,
+      };
+    }
+  }
+
   return {
     type: 'grid',
     title:
