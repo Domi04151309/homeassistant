@@ -29,6 +29,7 @@ export function getMacIcon(mac: string): string {
 
     case '04:00:6E':
     case '30:E0:44':
+    case '34:39:16':
     case '64:A2:F9':
     case 'E8:D5:2B':
     case 'FC:93:6B': {
