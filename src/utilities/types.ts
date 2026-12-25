@@ -1,10 +1,20 @@
 declare global {
-  var customCards: Array<{
-    type: string;
-    name: string;
-    description: string;
-    preview: boolean;
-  }>;
+  var customCards:
+    | {
+        type: string;
+        name: string;
+        description: string;
+        preview: boolean;
+      }[]
+    | undefined;
+  var customStrategies:
+    | {
+        type: string;
+        strategyType: string;
+        name: string;
+        description: string;
+      }[]
+    | undefined;
 }
 
 export interface HomeAssistant {

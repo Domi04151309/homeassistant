@@ -19,6 +19,8 @@ export default defineConfig({
   },
   rules: {
     'unicorn/consistent-arrow-return-style': 'off',
+    'unicorn/no-global-object-property-assignment': 'off',
     'unicorn/no-nested-ternary': 'off',
+    'unicorn/no-top-level-side-effects': 'off',
   },
 });

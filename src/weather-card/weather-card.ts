@@ -177,6 +177,7 @@ export class WeatherCard extends LitElement {
   }
 }
 
+globalThis.customCards ??= [];
 globalThis.customCards.push({
   type: 'weather-card',
   name: 'Weather card',

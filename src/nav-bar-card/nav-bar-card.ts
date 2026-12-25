@@ -203,6 +203,7 @@ export class NavBarCard extends LitElement {
   }
 }
 
+globalThis.customCards ??= [];
 globalThis.customCards.push({
   type: 'nav-bar-card',
   name: 'Navigation bar',

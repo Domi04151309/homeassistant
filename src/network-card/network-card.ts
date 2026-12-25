@@ -223,6 +223,7 @@ export class NetworkCard extends LitElement {
   }
 }
 
+globalThis.customCards ??= [];
 globalThis.customCards.push({
   type: 'network-card',
   name: 'Network card',

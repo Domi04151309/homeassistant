@@ -96,6 +96,7 @@ export class BatteryCard extends LitElement {
   }
 }
 
+globalThis.customCards ??= [];
 globalThis.customCards.push({
   type: 'battery-card',
   name: 'Battery card',

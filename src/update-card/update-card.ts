@@ -79,6 +79,7 @@ export class UpdateCard extends LitElement {
   }
 }
 
+globalThis.customCards ??= [];
 globalThis.customCards.push({
   type: 'update-card',
   name: 'Update card',
