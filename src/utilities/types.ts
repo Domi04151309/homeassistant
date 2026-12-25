@@ -74,5 +74,27 @@ export interface HomeAssistantEntity {
 }
 
 export interface HomeAssistantArea {
+  area_id?: string;
   name?: string;
+}
+
+export interface LovelaceViewConfig {
+  title?: string;
+  path?: string;
+  subview?: boolean;
+  type?: 'sections';
+  sections?: LovelaceSectionConfig[];
+}
+
+export interface LovelaceSectionConfig {
+  type?: string;
+  title?: string;
+  column_span?: number;
+  cards?: LovelaceCardConfig[];
+}
+
+export interface LovelaceCardConfig {
+  type: string;
+  grid_options?: LovelaceGridOptions;
+  [key: string]: unknown;
 }

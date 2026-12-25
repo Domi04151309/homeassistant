@@ -1,0 +1,113 @@
+import {
+  HomeAssistant,
+  HomeAssistantArea,
+  HomeAssistantDevice,
+  HomeAssistantEntity,
+  LovelaceCardConfig,
+  LovelaceSectionConfig,
+  LovelaceViewConfig,
+} from '../utilities/types';
+import { findSharedPrefix, getCardTitle } from './utilities';
+
+export function generateView(
+  hass: HomeAssistant,
+  area: HomeAssistantArea | undefined,
+): LovelaceViewConfig {
+  return {
+    title: area?.name ?? '',
+    path: area?.area_id,
+    subview: false,
+    type: 'sections',
+    sections: Object.values(hass.devices ?? {})
+      .filter((device) => device?.area_id === area?.area_id)
+      .toSorted((a, b) =>
+        (a?.name_by_user ?? a?.name ?? '').localeCompare(
+          b?.name_by_user ?? b?.name ?? '',
+        ),
+      )
+      .map((device) => generateSection(hass, device))
+      .filter((section) => section.cards?.length !== 0),
+  };
+}
+
+export function generateSection(
+  hass: HomeAssistant,
+  device: HomeAssistantDevice | undefined,
+): LovelaceSectionConfig {
+  const entities = Object.values(hass.entities ?? {});
+  const deviceName = device?.name_by_user ?? device?.name ?? '?';
+
+  const deviceEntities = entities
+    .filter((entity) => entity?.device_id === device?.id)
+    .toSorted((a, b) => {
+      return (
+        hass.states?.[
+          a?.entity_id ?? ''
+        ]?.attributes?.friendly_name?.localeCompare(
+          hass.states[b?.entity_id ?? '']?.attributes?.friendly_name ?? '',
+        ) ?? 0
+      );
+    });
+
+  const sharedPrefix = findSharedPrefix(
+    deviceEntities.map(
+      (entity) => getCardTitle(hass, entity, deviceName) ?? '',
+    ),
+  );
+
+  const cards = deviceEntities.map((entity) =>
+    generateCard(hass, entity, deviceName, sharedPrefix),
+  );
+
+  let columnsInRow = 0;
+  for (let index = 0; index < cards.length; index++) {
+    const card = cards[index];
+    if (card.grid_options?.columns === 12) {
+      if (columnsInRow === 1) {
+        const previousCard = cards[index - 1];
+        previousCard.grid_options = {
+          ...previousCard.grid_options,
+          columns: 12,
+        };
+      }
+      columnsInRow = 0;
+    } else {
+      columnsInRow = (columnsInRow + 1) % 2;
+    }
+  }
+
+  return {
+    type: 'grid',
+    title: deviceName,
+    cards,
+  };
+}
+
+export function generateCard(
+  hass: HomeAssistant,
+  entity: HomeAssistantEntity | undefined,
+  deviceName: string,
+  sharedPrefix?: string,
+): LovelaceCardConfig {
+  const entityId = entity?.entity_id ?? '';
+  const friendlyName = hass.states?.[entityId]?.attributes?.friendly_name;
+  const isDeviceNameRemoved =
+    friendlyName?.startsWith(`${deviceName} `) === true;
+  const originalName = isDeviceNameRemoved
+    ? friendlyName.slice(deviceName.length).trimStart()
+    : undefined;
+  const title = originalName ?? friendlyName ?? '';
+  const prefixRemovedName =
+    sharedPrefix && title.startsWith(sharedPrefix)
+      ? title.slice(sharedPrefix.length).trimStart()
+      : undefined;
+  const name = prefixRemovedName || originalName;
+  const displayTitle = name ?? title;
+
+  return {
+    type: 'tile',
+    entity: entityId,
+    ...(name && { name }),
+    ...(displayTitle.length > 18 && { grid_options: { columns: 12 } }),
+  };
+}
