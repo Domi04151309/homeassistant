@@ -12,15 +12,13 @@ import {
 import { findSharedPrefix, getCardTitle, removePrefix } from './utilities';
 
 export class Generator {
-  private readonly devicesByArea = new Map<
-    string | undefined,
-    (HomeAssistantDevice | undefined)[]
-  >();
+  private readonly devicesByArea = new Map<string, HomeAssistantDevice[]>();
 
-  private readonly entitiesByDevice = new Map<
-    string | undefined,
-    (HomeAssistantEntity | undefined)[]
-  >();
+  private readonly entitiesByDevice = new Map<string, HomeAssistantEntity[]>();
+
+  private readonly helpersByArea = new Map<string, HomeAssistantEntity[]>();
+
+  private readonly automationsByArea = new Map<string, HomeAssistantEntity[]>();
 
   private readonly states: NonNullable<HomeAssistant['states']>;
 
@@ -29,30 +27,50 @@ export class Generator {
 
     const devices = hass.devices ?? {};
     for (const device of Object.values(devices)) {
-      const areaId = device?.area_id;
+      const areaId = device?.area_id ?? '';
       const areaDevices = this.devicesByArea.get(areaId) ?? [];
 
-      areaDevices.push(device);
+      areaDevices.push(device as HomeAssistantDevice);
       this.devicesByArea.set(areaId, areaDevices);
     }
 
     const entities = hass.entities ?? {};
     for (const entity of Object.values(entities)) {
       const deviceId = entity?.device_id;
-      const deviceEntities = this.entitiesByDevice.get(deviceId) ?? [];
 
-      deviceEntities.push(entity);
-      this.entitiesByDevice.set(deviceId, deviceEntities);
+      if (deviceId) {
+        const deviceEntities = this.entitiesByDevice.get(deviceId) ?? [];
+
+        deviceEntities.push(entity);
+        this.entitiesByDevice.set(deviceId, deviceEntities);
+        continue;
+      }
+
+      const entityId = entity?.entity_id ?? '';
+      const domain = entityId.split('.', 1).at(0) ?? '';
+      const areaId = entity?.area_id ?? '';
+
+      if (domain === 'automation') {
+        const areaAutomations = this.automationsByArea.get(areaId) ?? [];
+
+        areaAutomations.push(entity as HomeAssistantEntity);
+        this.automationsByArea.set(areaId, areaAutomations);
+      } else {
+        const areaHelpers = this.helpersByArea.get(areaId) ?? [];
+
+        areaHelpers.push(entity as HomeAssistantEntity);
+        this.helpersByArea.set(areaId, areaHelpers);
+      }
     }
   }
 
   private generateCard(
-    entity: HomeAssistantEntity | undefined,
+    entity: HomeAssistantEntity,
     friendlyName: string | undefined,
     title: string,
     sharedPrefix?: string,
   ): LovelaceCardConfig {
-    const entityId = entity?.entity_id ?? '';
+    const entityId = entity.entity_id ?? '';
     const originalName =
       friendlyName === undefined || title === friendlyName ? undefined : title;
     const strippedSharedPrefix = sharedPrefix
@@ -72,15 +90,16 @@ export class Generator {
   }
 
   private generateSection(
-    device: HomeAssistantDevice | undefined,
+    title: string | undefined,
+    entities: HomeAssistantEntity[],
+    deviceName: string,
     areaName = '',
   ): LovelaceSectionConfig {
-    const deviceName = device?.name_by_user ?? device?.name ?? '?';
-
-    const deviceEntities = (this.entitiesByDevice.get(device?.id) ?? [])
+    const mappedEntities = entities
       .map((entity) => {
         const friendlyName =
-          this.states[entity?.entity_id ?? '']?.attributes?.friendly_name;
+          this.states[entity.entity_id ?? '']?.attributes?.friendly_name;
+
         return {
           entity,
           friendlyName,
@@ -92,10 +111,10 @@ export class Generator {
       );
 
     const sharedPrefix = findSharedPrefix(
-      deviceEntities.map(({ title = '' }) => title),
+      mappedEntities.map(({ title = '' }) => title),
     );
 
-    const cards = deviceEntities.map(({ entity, friendlyName, title = '' }) =>
+    const cards = mappedEntities.map(({ entity, friendlyName, title = '' }) =>
       this.generateCard(entity, friendlyName, title, sharedPrefix),
     );
 
@@ -129,39 +148,74 @@ export class Generator {
 
     return {
       type: 'grid',
-      title:
-        removePrefix(deviceName, areaName ? `${areaName} ` : '') || undefined,
+      title,
       cards,
     };
   }
 
-  generateView(area: HomeAssistantArea | undefined): LovelaceViewConfig {
+  private generateDeviceSection(
+    device: HomeAssistantDevice,
+    areaName = '',
+  ): LovelaceSectionConfig {
+    const deviceName = device.name_by_user ?? device.name ?? '?';
+    const title =
+      removePrefix(deviceName, areaName ? `${areaName} ` : '') || undefined;
+
+    return this.generateSection(
+      title,
+      this.entitiesByDevice.get(device.id ?? '') ?? [],
+      deviceName,
+      areaName,
+    );
+  }
+
+  generateView(area: HomeAssistantArea): LovelaceViewConfig {
+    const areaId = area.area_id ?? '';
+    const areaName = area.name ?? '';
+
     const header: LovelaceCardConfig = {
       type: 'grid',
       column_span: 4,
       cards: [
         {
           type: 'custom:area-header-card',
-          area: area?.area_id,
+          area: areaId,
         },
       ],
     };
 
-    const sections = (this.devicesByArea.get(area?.area_id) ?? [])
+    const deviceSections = (this.devicesByArea.get(areaId) ?? [])
       .toSorted((a, b) =>
-        (a?.name_by_user ?? a?.name ?? '').localeCompare(
-          b?.name_by_user ?? b?.name ?? '',
+        (a.name_by_user ?? a.name ?? '').localeCompare(
+          b.name_by_user ?? b.name ?? '',
         ),
       )
-      .map((device) => this.generateSection(device, area?.name ?? ''))
+      .map((device) => this.generateDeviceSection(device, areaName))
       .filter((section) => section.cards?.length !== 0);
 
+    const helpers = this.helpersByArea.get(areaId) ?? [];
+    const helperSections =
+      helpers.length > 0
+        ? [this.generateSection('Others', helpers, '', areaName)]
+        : [];
+
+    const automations = this.automationsByArea.get(areaId) ?? [];
+    const automationSections =
+      automations.length > 0
+        ? [this.generateSection('Automations', automations, '', areaName)]
+        : [];
+
     return {
-      title: area?.name ?? '',
-      path: area?.area_id,
+      title: areaName,
+      path: areaId,
       subview: false,
       type: 'sections',
-      sections: [header, ...sections],
+      sections: [
+        header,
+        ...deviceSections,
+        ...helperSections,
+        ...automationSections,
+      ],
     };
   }
 }

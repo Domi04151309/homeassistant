@@ -68,6 +68,7 @@ export interface HomeAssistantDevice {
 }
 
 export interface HomeAssistantEntity {
+  area_id?: string;
   device_id?: string;
   entity_id?: string;
   platform?: string;
