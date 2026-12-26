@@ -22,5 +22,6 @@ export default defineConfig({
     'unicorn/no-global-object-property-assignment': 'off',
     'unicorn/no-nested-ternary': 'off',
     'unicorn/no-top-level-side-effects': 'off',
+    'unicorn/no-unreadable-new-expression': 'off',
   },
 });

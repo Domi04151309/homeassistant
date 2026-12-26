@@ -1,13 +1,8 @@
-import { HomeAssistant, HomeAssistantEntity } from '../utilities/types';
-
 export function getCardTitle(
-  hass: HomeAssistant,
-  entity: HomeAssistantEntity | undefined,
+  friendlyName: string | undefined,
   deviceName: string,
   areaName = '',
 ): string | undefined {
-  const friendlyName =
-    hass.states?.[entity?.entity_id ?? '']?.attributes?.friendly_name;
   let title = friendlyName;
 
   while (title !== undefined) {
