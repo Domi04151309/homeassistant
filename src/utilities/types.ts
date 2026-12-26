@@ -55,7 +55,18 @@ export interface LovelaceGridOptions {
 export interface HomeAssistantState {
   entity_id?: string;
   state?: string;
-  attributes?: Record<string, string | undefined>;
+  attributes?: {
+    title?: string;
+    friendly_name?: string;
+    mac?: string;
+    host_name?: string;
+    connection_type?: string;
+    icon?: string;
+    installed_version?: string;
+    latest_version?: string;
+    supported_features?: number;
+    [key: string]: unknown;
+  };
 }
 
 export interface HomeAssistantDevice {

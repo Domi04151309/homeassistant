@@ -72,6 +72,7 @@ export class Generator {
   ): LovelaceCardConfig {
     const entityId = entity.entity_id ?? '';
     const domain = entityId.split('.', 1).at(0) ?? '';
+
     const originalName =
       friendlyName === undefined || title === friendlyName ? undefined : title;
     const strippedSharedPrefix = sharedPrefix
@@ -81,6 +82,7 @@ export class Generator {
       strippedSharedPrefix === title ? undefined : strippedSharedPrefix;
     const name = prefixRemovedName ?? originalName;
     const displayTitle = name ?? title;
+
     const state = this.states[entityId]?.state;
 
     const baseCard: LovelaceCardConfig = {
@@ -89,6 +91,65 @@ export class Generator {
       ...(name !== undefined && { name }),
       ...(displayTitle.length > 16 && { grid_options: { columns: 12 } }),
     };
+
+    switch (domain) {
+      case 'button': {
+        return {
+          ...baseCard,
+          vertical: false,
+          features_position: 'bottom',
+          features: [{ type: 'button' }],
+        };
+      }
+
+      case 'switch': {
+        return {
+          ...baseCard,
+          vertical: false,
+          features_position: 'bottom',
+          features: [{ type: 'toggle' }],
+        };
+      }
+
+      case 'update': {
+        const canInstall =
+          ((this.states[entityId]?.attributes?.supported_features ?? 0) & 1) !==
+          0;
+
+        return canInstall
+          ? {
+              ...baseCard,
+              vertical: false,
+              features_position: 'bottom',
+              features: [{ type: 'update-actions' }],
+            }
+          : baseCard;
+      }
+
+      case 'device_tracker': {
+        const attributes = this.states[entityId]?.attributes;
+        const hasGps =
+          typeof attributes?.latitude === 'number' &&
+          typeof attributes.longitude === 'number';
+
+        return hasGps
+          ? {
+              type: 'map',
+              entities: [
+                {
+                  entity: entityId,
+                  label_mode: 'icon',
+                },
+              ],
+              cluster: false,
+              grid_options: {
+                columns: 12,
+                rows: 4,
+              },
+            }
+          : baseCard;
+      }
+    }
 
     if (state == undefined || state == 'unknown' || state == 'unavailable') {
       return baseCard;
@@ -104,7 +165,6 @@ export class Generator {
             {
               type: 'temperature-forecast',
               forecast_type: 'hourly',
-              days_to_show: 7,
             },
           ],
           grid_options: { columns: 12 },
@@ -129,32 +189,6 @@ export class Generator {
             vertical: false,
             features_position: 'bottom',
             features: [{ type: 'trend-graph' }],
-          };
-        }
-
-        return baseCard;
-      }
-
-      case 'device_tracker': {
-        const attributes = this.states[entityId]?.attributes;
-        const hasGps =
-          typeof attributes?.latitude === 'number' &&
-          typeof attributes.longitude === 'number';
-
-        if (hasGps) {
-          return {
-            type: 'map',
-            entities: [
-              {
-                entity: entityId,
-                label_mode: 'icon',
-              },
-            ],
-            cluster: false,
-            grid_options: {
-              columns: 12,
-              rows: 4,
-            },
           };
         }
 
