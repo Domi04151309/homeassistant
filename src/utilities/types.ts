@@ -100,5 +100,6 @@ export interface LovelaceSectionConfig {
 export interface LovelaceCardConfig {
   type: string;
   grid_options?: LovelaceGridOptions;
+  features?: unknown[];
   [key: string]: unknown;
 }

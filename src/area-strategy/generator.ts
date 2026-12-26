@@ -81,6 +81,7 @@ export class Generator {
       strippedSharedPrefix === title ? undefined : strippedSharedPrefix;
     const name = prefixRemovedName ?? originalName;
     const displayTitle = name ?? title;
+    const state = this.states[entityId]?.state;
 
     const baseCard: LovelaceCardConfig = {
       type: 'tile',
@@ -88,6 +89,10 @@ export class Generator {
       ...(name !== undefined && { name }),
       ...(displayTitle.length > 16 && { grid_options: { columns: 12 } }),
     };
+
+    if (state == undefined || state == 'unknown' || state == 'unavailable') {
+      return baseCard;
+    }
 
     switch (domain) {
       case 'weather': {
@@ -194,7 +199,9 @@ export class Generator {
     let columnsInRow = 0;
     for (let index = 0; index < cards.length; index++) {
       const card = cards[index];
-      if (card.grid_options?.columns === 12) {
+      const isFullWidth = card.grid_options?.columns === 12;
+
+      if (isFullWidth) {
         if (columnsInRow === 1) {
           const previousCard = cards[index - 1];
           previousCard.grid_options = {
@@ -203,12 +210,29 @@ export class Generator {
           };
         }
         columnsInRow = 0;
+      } else if (columnsInRow === 1) {
+        const previousCard = cards[index - 1];
+        const hasFeaturesPrevious = Boolean(previousCard.features?.length);
+        const hasFeaturesCurrent = Boolean(card.features?.length);
+
+        if (hasFeaturesPrevious !== hasFeaturesCurrent) {
+          previousCard.grid_options = {
+            ...previousCard.grid_options,
+            columns: 12,
+          };
+          card.grid_options = {
+            ...card.grid_options,
+            columns: 12,
+          };
+        }
+
+        columnsInRow = 0;
       } else {
-        columnsInRow = (columnsInRow + 1) % 2;
+        columnsInRow = 1;
       }
     }
 
-    if (cards.length % 2 === 1) {
+    if (columnsInRow === 1) {
       const lastCard = cards.at(-1);
 
       if (lastCard) {
