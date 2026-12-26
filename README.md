@@ -15,6 +15,12 @@ Custom Lovelace cards built with TypeScript, Lit, and Vite.
 - **Weather card** (`weather-card`):
   - Displays the current weather condition selected by a weather entity.
 
+## Included strategies
+
+- **Area strategy** (`area-strategy`):
+  - Generates a dashboard view for every Home Assistant area.
+  - Groups devices, helpers, and automations into sections and includes an area header with temperature, humidity, and picture.
+
 The repository also includes a small standalone preview in `index.html`. The preview uses mock home assistant data from `src/main.ts`, so it can be developed without a running home assistant instance.
 
 ## Development
