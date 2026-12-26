@@ -105,6 +105,33 @@ export class Generator {
           grid_options: { columns: 12 },
         };
       }
+
+      case 'device_tracker': {
+        const attributes = this.states[entityId]?.attributes;
+        const hasGps =
+          typeof attributes?.latitude === 'number' &&
+          typeof attributes.longitude === 'number';
+
+        if (hasGps) {
+          return {
+            type: 'map',
+            entities: [
+              {
+                entity: entityId,
+                label_mode: 'icon',
+              },
+            ],
+            cluster: false,
+            grid_options: {
+              columns: 12,
+              rows: 4,
+            },
+          };
+        }
+
+        return baseCard;
+      }
+
       default: {
         return baseCard;
       }
