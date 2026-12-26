@@ -126,6 +126,20 @@ export class Generator {
           : baseCard;
       }
 
+      case 'light': {
+        const isDimmable =
+          this.states[entityId]?.attributes?.supported_color_modes?.some(
+            (mode) => mode !== 'onoff' && mode !== 'unknown',
+          ) ?? false;
+
+        return {
+          ...baseCard,
+          vertical: false,
+          features_position: 'bottom',
+          features: [{ type: isDimmable ? 'light-brightness' : 'toggle' }],
+        };
+      }
+
       case 'device_tracker': {
         const attributes = this.states[entityId]?.attributes;
         const hasGps =

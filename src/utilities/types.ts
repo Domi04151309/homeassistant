@@ -64,6 +64,7 @@ export interface HomeAssistantState {
     icon?: string;
     installed_version?: string;
     latest_version?: string;
+    supported_color_modes?: string[];
     supported_features?: number;
     [key: string]: unknown;
   };
