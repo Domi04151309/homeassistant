@@ -94,6 +94,7 @@ export class Generator {
         return {
           ...baseCard,
           vertical: false,
+          features_position: 'bottom',
           features: [
             {
               type: 'temperature-forecast',
@@ -101,9 +102,32 @@ export class Generator {
               days_to_show: 7,
             },
           ],
-          features_position: 'bottom',
           grid_options: { columns: 12 },
         };
+      }
+
+      case 'sensor': {
+        const attributes = this.states[entityId]?.attributes;
+
+        if (attributes?.unit_of_measurement === '%') {
+          return {
+            ...baseCard,
+            vertical: false,
+            features_position: 'bottom',
+            features: [{ type: 'bar-gauge' }],
+          };
+        }
+
+        if (attributes?.state_class === 'measurement') {
+          return {
+            ...baseCard,
+            vertical: false,
+            features_position: 'bottom',
+            features: [{ type: 'trend-graph' }],
+          };
+        }
+
+        return baseCard;
       }
 
       case 'device_tracker': {
