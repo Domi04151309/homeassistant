@@ -71,6 +71,7 @@ export class Generator {
     sharedPrefix?: string,
   ): LovelaceCardConfig {
     const entityId = entity.entity_id ?? '';
+    const domain = entityId.split('.', 1).at(0) ?? '';
     const originalName =
       friendlyName === undefined || title === friendlyName ? undefined : title;
     const strippedSharedPrefix = sharedPrefix
@@ -81,12 +82,33 @@ export class Generator {
     const name = prefixRemovedName ?? originalName;
     const displayTitle = name ?? title;
 
-    return {
+    const baseCard: LovelaceCardConfig = {
       type: 'tile',
       entity: entityId,
       ...(name !== undefined && { name }),
       ...(displayTitle.length > 16 && { grid_options: { columns: 12 } }),
     };
+
+    switch (domain) {
+      case 'weather': {
+        return {
+          ...baseCard,
+          vertical: false,
+          features: [
+            {
+              type: 'temperature-forecast',
+              forecast_type: 'hourly',
+              days_to_show: 7,
+            },
+          ],
+          features_position: 'bottom',
+          grid_options: { columns: 12 },
+        };
+      }
+      default: {
+        return baseCard;
+      }
+    }
   }
 
   private generateSection(
