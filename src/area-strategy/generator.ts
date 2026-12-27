@@ -244,18 +244,20 @@ export class Generator {
   ): LovelaceSectionConfig {
     const mappedEntities = entities
       .map((entity) => {
-        const friendlyName =
-          this.states[entity.entity_id ?? '']?.attributes?.friendly_name;
+        const attributes = this.states[entity.entity_id ?? '']?.attributes;
+        const friendlyName = attributes?.friendly_name;
 
         return {
           entity,
           friendlyName,
+          isGroup: Array.isArray(attributes?.entity_id),
           title: getCardTitle(friendlyName, deviceName, areaName),
         };
       })
-      .toSorted((a, b) =>
-        (a.friendlyName ?? '').localeCompare(b.friendlyName ?? ''),
-      );
+      .toSorted((a, b) => {
+        if (a.isGroup !== b.isGroup) return a.isGroup ? -1 : 1;
+        return (a.friendlyName ?? '').localeCompare(b.friendlyName ?? '');
+      });
 
     const sharedPrefix = findSharedPrefix(
       mappedEntities.map(({ title = '' }) => title),
