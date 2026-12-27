@@ -11,7 +11,7 @@ export function getCardTitle(
     const withoutAreaName = removePrefix(withoutDeviceName, areaPrefix);
 
     if (withoutAreaName === title) {
-      return title;
+      return title ? title.charAt(0).toUpperCase() + title.slice(1) : title;
     }
 
     title = withoutAreaName;
