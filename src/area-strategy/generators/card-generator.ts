@@ -37,7 +37,8 @@ export class CardGenerator {
     };
 
     switch (domain) {
-      case 'button': {
+      case 'button':
+      case 'scene': {
         return {
           ...baseCard,
           vertical: false,
@@ -61,6 +62,24 @@ export class CardGenerator {
           vertical: false,
           features_position: 'bottom',
           features: [{ type: 'cover-position' }],
+        };
+      }
+
+      case 'timer': {
+        return {
+          ...baseCard,
+          vertical: false,
+          features_position: 'bottom',
+          features: [{ type: 'timer-actions' }],
+        };
+      }
+
+      case 'input_datetime': {
+        return {
+          ...baseCard,
+          vertical: false,
+          features_position: 'bottom',
+          features: [{ type: 'date-set' }],
         };
       }
 
