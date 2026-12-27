@@ -322,22 +322,54 @@ export class Generator {
   private generateDeviceSection(
     device: HomeAssistantDevice,
     areaName = '',
+    excludedDomains: Set<string>,
   ): LovelaceSectionConfig {
     const deviceName = device.name_by_user ?? device.name ?? '?';
     const title =
       removePrefix(deviceName, areaName ? `${areaName} ` : '') || undefined;
 
-    return this.generateSection(
-      title,
-      this.entitiesByDevice.get(device.id ?? '') ?? [],
-      deviceName,
-      areaName,
+    const entities = (this.entitiesByDevice.get(device.id ?? '') ?? []).filter(
+      (entity) =>
+        !excludedDomains.has(entity.entity_id?.split('.', 1)[0] ?? ''),
     );
+
+    return this.generateSection(title, entities, deviceName, areaName);
   }
 
   generateView(area: HomeAssistantArea): LovelaceViewConfig {
     const areaId = area.area_id ?? '';
     const areaName = area.name ?? '';
+
+    const featuredDomains = [
+      { domain: 'light', title: 'Lights' },
+      { domain: 'cover', title: 'Covers' },
+    ];
+    const excludedDomains = new Set(featuredDomains.map((f) => f.domain));
+
+    const devices = (this.devicesByArea.get(areaId) ?? []).toSorted((a, b) =>
+      (a.name_by_user ?? a.name ?? '').localeCompare(
+        b.name_by_user ?? b.name ?? '',
+      ),
+    );
+    const helpers = this.helpersByArea.get(areaId) ?? [];
+
+    const allEntities = [
+      ...devices.flatMap((d) => this.entitiesByDevice.get(d.id ?? '') ?? []),
+      ...helpers,
+    ];
+
+    const featuredSections = featuredDomains
+      .map(({ domain, title }) => {
+        const entities = allEntities.filter(
+          (entity) => entity.entity_id?.split('.', 1)[0] === domain,
+        );
+        return entities.length > 0
+          ? this.generateSection(title, entities, '', areaName)
+          : undefined;
+      })
+      .filter(
+        (section): section is LovelaceSectionConfig => section !== undefined,
+      );
 
     const header: LovelaceCardConfig = {
       type: 'grid',
@@ -350,19 +382,19 @@ export class Generator {
       ],
     };
 
-    const deviceSections = (this.devicesByArea.get(areaId) ?? [])
-      .toSorted((a, b) =>
-        (a.name_by_user ?? a.name ?? '').localeCompare(
-          b.name_by_user ?? b.name ?? '',
-        ),
+    const deviceSections = devices
+      .map((device) =>
+        this.generateDeviceSection(device, areaName, excludedDomains),
       )
-      .map((device) => this.generateDeviceSection(device, areaName))
       .filter((section) => section.cards?.length !== 0);
 
-    const helpers = this.helpersByArea.get(areaId) ?? [];
+    const remainingHelpers = helpers.filter(
+      (entity) =>
+        !excludedDomains.has(entity.entity_id?.split('.', 1)[0] ?? ''),
+    );
     const helperSections =
-      helpers.length > 0
-        ? [this.generateSection('Others', helpers, '', areaName)]
+      remainingHelpers.length > 0
+        ? [this.generateSection('Others', remainingHelpers, '', areaName)]
         : [];
 
     const automations = this.automationsByArea.get(areaId) ?? [];
@@ -378,6 +410,7 @@ export class Generator {
       type: 'sections',
       sections: [
         header,
+        ...featuredSections,
         ...deviceSections,
         ...helperSections,
         ...automationSections,
