@@ -120,6 +120,18 @@ export class Generator {
         };
       }
 
+      case 'climate': {
+        return {
+          type: 'thermostat',
+          entity: entityId,
+          grid_options: {
+            rows: 3,
+            columns: 12,
+          },
+          name: '',
+        };
+      }
+
       case 'update': {
         const canInstall =
           ((this.states[entityId]?.attributes?.supported_features ?? 0) & 1) !==
