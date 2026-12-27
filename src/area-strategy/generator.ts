@@ -111,6 +111,15 @@ export class Generator {
         };
       }
 
+      case 'cover': {
+        return {
+          ...baseCard,
+          vertical: false,
+          features_position: 'bottom',
+          features: [{ type: 'cover-position' }],
+        };
+      }
+
       case 'update': {
         const canInstall =
           ((this.states[entityId]?.attributes?.supported_features ?? 0) & 1) !==
