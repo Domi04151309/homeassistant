@@ -25,6 +25,7 @@ export class WeatherCard extends LitElement {
       display: block;
       inset: 0;
       position: fixed;
+      pointer-events: none;
     }
 
     :host(.editMode) {
