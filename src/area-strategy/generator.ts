@@ -353,7 +353,7 @@ export class Generator {
     return {
       title: areaName,
       path: areaId,
-      subview: false,
+      subview: true,
       type: 'sections',
       sections: [
         header,

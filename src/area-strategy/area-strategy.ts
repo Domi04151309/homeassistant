@@ -26,13 +26,36 @@ export class AreaStrategy extends LitElement {
     config: unknown,
     hass: HomeAssistant,
   ): Promise<{ views: LovelaceViewConfig[] }> {
-    const areas = Object.values(hass.areas ?? {});
+    const areas = Object.values(hass.areas ?? {}) as HomeAssistantArea[];
     const generator = new Generator(hass);
 
+    const overviewView: LovelaceViewConfig = {
+      type: 'sections',
+      path: '0',
+      sections: [
+        {
+          type: 'grid',
+          cards: areas.map((area) => ({
+            type: 'area',
+            area: area.area_id,
+            display_type: 'picture',
+            features_position: 'bottom',
+            vertical: false,
+            alert_classes: [],
+            sensor_classes: [],
+            tap_action: {
+              action: 'navigate',
+              navigation_path: area.area_id,
+            },
+          })),
+        },
+      ],
+    };
+
+    const areaViews = areas.map((area) => generator.generateView(area));
+
     return {
-      views: areas.map((area) =>
-        generator.generateView(area as HomeAssistantArea),
-      ),
+      views: [overviewView, ...areaViews],
     };
   }
 }
