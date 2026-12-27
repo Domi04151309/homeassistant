@@ -1,3 +1,5 @@
+import './area-header-card';
+
 import { LitElement } from 'lit-element';
 import { customElement } from 'lit/decorators.js';
 import type {
@@ -5,7 +7,7 @@ import type {
   HomeAssistantArea,
   LovelaceViewConfig,
 } from '../utilities/types';
-import { Generator } from './generator';
+import { ViewGenerator } from './generators/view-generator';
 
 @customElement('ll-strategy-dashboard-area-strategy')
 export class AreaStrategy extends LitElement {
@@ -27,7 +29,7 @@ export class AreaStrategy extends LitElement {
     hass: HomeAssistant,
   ): Promise<{ views: LovelaceViewConfig[] }> {
     const areas = Object.values(hass.areas ?? {}) as HomeAssistantArea[];
-    const generator = new Generator(hass);
+    const generator = new ViewGenerator(hass);
 
     const overviewView: LovelaceViewConfig = {
       type: 'sections',

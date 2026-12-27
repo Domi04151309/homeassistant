@@ -1,3 +1,7 @@
+export function getDomain(entityId?: string): string | undefined {
+  return entityId?.split('.', 1)[0];
+}
+
 export function getCardTitle(
   friendlyName: string | undefined,
   deviceName: string,
