@@ -144,7 +144,7 @@ export class ThermostatMeterCard extends LitElement {
     return {
       rows: 6,
       columns: 12,
-      min_rows: 5,
+      min_rows: 3,
       min_columns: 6,
     };
   }
