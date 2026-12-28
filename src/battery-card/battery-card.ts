@@ -38,10 +38,11 @@ export class BatteryCard extends LitElement {
     return { ignore: [] };
   }
 
-  @property({ attribute: false }) public hass: HomeAssistant | undefined =
-    undefined;
-  @property({ type: Object }) public config: BatteryCardConfig | undefined =
-    undefined;
+  @property({ attribute: false })
+  public hass: HomeAssistant | undefined = undefined;
+
+  @property({ type: Object })
+  public config: BatteryCardConfig | undefined = undefined;
 
   private openMoreInfo(entityId: string): void {
     this.dispatchEvent(

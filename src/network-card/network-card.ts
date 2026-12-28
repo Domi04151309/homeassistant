@@ -101,13 +101,17 @@ export class NetworkCard extends LitElement {
   }
 
   private graph: ForceGraph | undefined = undefined;
+
   private resizeObserver: ResizeObserver | undefined = undefined;
 
-  @property({ attribute: false }) public hass: HomeAssistant | undefined =
-    undefined;
-  @property({ type: Object }) public config: NetworkCardConfig | undefined =
-    undefined;
-  @property({ type: Boolean }) public editMode: boolean = false;
+  @property({ attribute: false })
+  public hass: HomeAssistant | undefined = undefined;
+
+  @property({ type: Object })
+  public config: NetworkCardConfig | undefined = undefined;
+
+  @property({ type: Boolean })
+  public editMode: boolean = false;
 
   private initializeGraph(): void {
     const container = this.shadowRoot?.getElementById('graph');

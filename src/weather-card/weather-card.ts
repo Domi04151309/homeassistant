@@ -65,13 +65,17 @@ export class WeatherCard extends LitElement {
   }
 
   private renderer: WeatherRenderer | undefined = undefined;
+
   private resizeObserver: ResizeObserver | undefined = undefined;
 
-  @property({ attribute: false }) public hass: HomeAssistant | undefined =
-    undefined;
-  @property({ type: Object }) public config: WeatherCardConfig | undefined =
-    undefined;
-  @property({ type: Boolean }) public editMode: boolean = false;
+  @property({ attribute: false })
+  public hass: HomeAssistant | undefined = undefined;
+
+  @property({ type: Object })
+  public config: WeatherCardConfig | undefined = undefined;
+
+  @property({ type: Boolean })
+  public editMode: boolean = false;
 
   private initializeCanvas(): void {
     const container = this.shadowRoot?.getElementById('canvas');

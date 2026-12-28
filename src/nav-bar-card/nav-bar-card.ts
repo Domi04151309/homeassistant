@@ -75,15 +75,21 @@ export class NavBarCard extends LitElement {
     };
   }
 
-  @state() private panelOrder: string[] = [];
+  @state()
+  private panelOrder: string[] = [];
 
   private observer: IntersectionObserver | undefined = undefined;
+
   private unsubscribeSidebar: (() => void) | undefined = undefined;
 
-  @property({ attribute: false }) public hass: HomeAssistant | undefined =
-    undefined;
-  @property({ type: Object }) public config: object | undefined = undefined;
-  @property({ type: Boolean }) public editMode: boolean = false;
+  @property({ attribute: false })
+  public hass: HomeAssistant | undefined = undefined;
+
+  @property({ type: Object })
+  public config: object | undefined = undefined;
+
+  @property({ type: Boolean })
+  public editMode: boolean = false;
 
   private async subscribeSidebar(): Promise<void> {
     if (this.unsubscribeSidebar) {

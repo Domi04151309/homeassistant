@@ -69,10 +69,11 @@ export class AreaHeaderCard extends LitElement {
     }
   `;
 
-  @property({ attribute: false }) public hass: HomeAssistant | undefined =
-    undefined;
-  @property({ type: Object }) public config: AreaHeaderCardConfig | undefined =
-    undefined;
+  @property({ attribute: false })
+  public hass: HomeAssistant | undefined = undefined;
+
+  @property({ type: Object })
+  public config: AreaHeaderCardConfig | undefined = undefined;
 
   render(): TemplateResult {
     const area = this.config?.area

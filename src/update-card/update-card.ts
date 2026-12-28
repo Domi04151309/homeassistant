@@ -18,9 +18,11 @@ export class UpdateCard extends LitElement {
     };
   }
 
-  @property({ attribute: false }) public hass: HomeAssistant | undefined =
-    undefined;
-  @property({ type: Object }) public config: object | undefined = undefined;
+  @property({ attribute: false })
+  public hass: HomeAssistant | undefined = undefined;
+
+  @property({ type: Object })
+  public config: object | undefined = undefined;
 
   private openMoreInfo(entityId: string): void {
     this.dispatchEvent(
