@@ -30,7 +30,9 @@ export class AreaHeaderCard extends LitElement {
       top: 0;
       left: 0;
       right: 0;
-      height: calc(25vh + var(--header-height) + 2 * 24px);
+      height: calc(
+        25vh + var(--header-height) + var(--safe-area-inset-top, 0px) + 2 * 24px
+      );
       z-index: 0;
       pointer-events: none;
       background-image: var(--area-picture, none);
