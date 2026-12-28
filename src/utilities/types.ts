@@ -15,6 +15,14 @@ declare global {
         description: string;
       }[]
     | undefined;
+  var loadCardHelpers:
+    | (() => Promise<{
+        createCardElement: (config: {
+          type: string;
+          entity: string;
+        }) => HomeAssistantElement;
+      }>)
+    | undefined;
 }
 
 export interface HomeAssistant {
@@ -37,6 +45,10 @@ export interface HomeAssistant {
   devices?: Record<string, HomeAssistantDevice | undefined>;
   entities?: Record<string, HomeAssistantEntity | undefined>;
   areas?: Record<string, HomeAssistantArea | undefined>;
+}
+
+export interface HomeAssistantElement extends HTMLElement {
+  hass?: HomeAssistant;
 }
 
 export interface LovelaceConfigForm {

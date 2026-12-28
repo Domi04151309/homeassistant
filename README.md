@@ -10,6 +10,8 @@ Custom Lovelace cards built with TypeScript, Lit, and Vite.
   - Renders a fixed bottom navigation bar from the user's Home Assistant sidebar panels, plus settings or profile.
 - **Network card** (`network-card`):
   - Renders the Home Assistant network and connected devices as an interactive force-directed graph.
+- **Thermostat meter card** (`thermostat-meter-card`):
+  - Renders a thermostat card using a custom temperature sensor.
 - **Update card** (`update-card`):
   - Lists available Home Assistant updates and installed and latest versions.
 - **Weather card** (`weather-card`):
