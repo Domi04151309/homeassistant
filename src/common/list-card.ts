@@ -21,6 +21,7 @@ export const styles: CSSResult = css`
   .icon {
     justify-self: center;
     font-weight: bold;
+    color: var(--state-icon-color);
   }
 
   .warn {
