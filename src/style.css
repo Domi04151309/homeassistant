@@ -43,8 +43,8 @@ html {
 }
 
 body {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   max-width: 70vw;
   margin: auto;
   padding: 1rem;

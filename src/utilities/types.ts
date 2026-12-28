@@ -17,10 +17,7 @@ declare global {
     | undefined;
   var loadCardHelpers:
     | (() => Promise<{
-        createCardElement: (config: {
-          type: string;
-          entity: string;
-        }) => HomeAssistantElement;
+        createCardElement: (config: LovelaceCardConfig) => HomeAssistantElement;
       }>)
     | undefined;
 }
