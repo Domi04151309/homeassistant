@@ -70,10 +70,6 @@ export function getNetworkGraph(
     }
 
     if (entityId.startsWith('device_tracker.')) {
-      if (!['home', 'not_home'].includes(state.state ?? '')) {
-        continue;
-      }
-
       switch (entity.platform) {
         case 'fritz': {
           pushFritzNode(state, nodes, links);
@@ -130,8 +126,8 @@ function pushFritzNode(
 
   nodes.push({
     id: state.entity_id ?? '',
-    name: state.attributes?.host_name ?? UNKNOWN,
-    icon: getMacIcon(state.attributes?.mac ?? ''),
+    name: state.attributes?.friendly_name ?? UNKNOWN,
+    icon: getMacIcon(state.attributes?.mac),
     group: debouncedDeviceTracker.isHome(state) ? 'device' : 'disconnected',
   });
 
@@ -149,8 +145,8 @@ function pushLuciNode(
 ): void {
   nodes.push({
     id: state.entity_id ?? '',
-    name: state.attributes?.host_name ?? UNKNOWN,
-    icon: getMacIcon(state.attributes?.mac ?? ''),
+    name: state.attributes?.friendly_name ?? UNKNOWN,
+    icon: getMacIcon(state.attributes?.mac),
     group: debouncedDeviceTracker.isHome(state) ? 'device' : 'disconnected',
   });
 

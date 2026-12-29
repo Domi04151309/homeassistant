@@ -15,7 +15,11 @@ export interface ExtendedLinkObject extends LinkObject {
   label?: string;
 }
 
-export function getMacIcon(mac: string): string {
+export function getMacIcon(mac: string | undefined): string {
+  if (!mac) {
+    return 'mdi:lan-disconnect';
+  }
+
   const uppercase = mac.toUpperCase();
 
   if (/^[0-9A-F][26AE]/.test(uppercase)) {
@@ -37,6 +41,7 @@ export function getMacIcon(mac: string): string {
     }
 
     case '00:23:26':
+    case '74:DF:BF':
     case '8C:55:4A':
     case '8C:73:6E': {
       return 'mdi:laptop';
