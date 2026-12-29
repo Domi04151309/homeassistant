@@ -1,18 +1,25 @@
-import { LinkObject, NodeObject } from 'force-graph';
 import { HomeAssistantDevice } from '../utilities/types';
 
 export const UNKNOWN = 'unknown';
 
 export const UNKNOWN_ICON = 'mdi:devices';
 
-export interface ExtendedNodeObject extends NodeObject {
-  name?: string;
-  icon?: string;
-  group?: 'hub' | 'device' | 'disconnected';
+export interface ExtendedNodeObject {
+  id: string;
+  name: string;
+  icon: string;
+  group: 'hub' | 'device' | 'disconnected';
 }
 
-export interface ExtendedLinkObject extends LinkObject {
-  label?: string;
+export interface ExtendedLinkObject {
+  source: string;
+  target: string;
+  label: string;
+}
+
+export interface NetworkGraphData {
+  nodes: ExtendedNodeObject[];
+  links: ExtendedLinkObject[];
 }
 
 export function getMacIcon(mac: string | undefined): string {
@@ -115,5 +122,13 @@ export function getFritzSmartLabel(device: HomeAssistantDevice): string {
 }
 
 export function getThemeColor(element: Element, variableName: string): string {
-  return getComputedStyle(element).getPropertyValue(variableName).trim();
+  const probe = document.createElement('div');
+  probe.style.display = 'none';
+  probe.style.color = `var(${variableName})`;
+  element.append(probe);
+
+  const computed = getComputedStyle(probe).color.trim();
+  probe.remove();
+
+  return computed.replace(/^rgba\((.+),\s*[\d.]+\)$/i, 'rgb($1)');
 }

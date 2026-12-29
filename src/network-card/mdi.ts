@@ -1,24 +1,20 @@
 import * as mdiIcons from '@mdi/js';
 
-const pathCache = new Map<string, Path2D>();
-
-export function getMdiPath(iconName: string): Path2D {
-  if (pathCache.has(iconName)) {
-    return pathCache.get(iconName) ?? new Path2D(mdiIcons.mdiHelp);
-  }
-
-  const camelCase = iconName
-    .replaceAll(':', '-')
-    .split('-')
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join('')
-    .replace(/^./, (character) => character.toLowerCase());
+export function getMdiDataUri(
+  iconName: string | undefined,
+  color: string,
+): string {
+  const camelCase =
+    iconName?.replaceAll(/[:-](.)/g, (_, character: string) =>
+      character.toUpperCase(),
+    ) ?? '';
 
   const pathData =
     (mdiIcons as Record<string, string | undefined>)[camelCase] ??
     mdiIcons.mdiHelp;
-  const path2d = new Path2D(pathData);
 
-  pathCache.set(iconName, path2d);
-  return path2d;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="-8 -8 40 40" fill="${color}"><path d="${pathData}"/></svg>`;
+  const uri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+
+  return uri;
 }

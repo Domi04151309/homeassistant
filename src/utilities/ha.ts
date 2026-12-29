@@ -10,7 +10,6 @@ export const CLIMATE_THERMOSTAT = 'climate.thermostat';
 export const SENSOR_TEMPERATURE = 'sensor.temperature';
 export const WEATHER_WEATHER = 'weather.weather';
 
-const DEVICE_TRACKER_DISCONNECTED = 'device_tracker.disconnected';
 const DEVICE_TRACKER_FRITZ_BOX = 'device_tracker.fritz_box';
 const DEVICE_TRACKER_OPEN_WRT = 'device_tracker.open_wrt';
 const LIGHT_HUE = 'light.hue';
@@ -111,14 +110,6 @@ export const HOME_ASSISTANT = {
         temperature: 21,
       },
     },
-    [DEVICE_TRACKER_DISCONNECTED]: {
-      entity_id: DEVICE_TRACKER_DISCONNECTED,
-      state: 'not_home',
-      attributes: {
-        friendly_name: DEVICE_TRACKER_DISCONNECTED,
-        connection_type: DEVICE_TRACKER_DISCONNECTED,
-      },
-    },
     'sensor.battery': {
       state: '100',
       attributes: { device_class: 'battery' },
@@ -161,10 +152,6 @@ export const HOME_ASSISTANT = {
     ...generatedDevices,
   },
   entities: {
-    [DEVICE_TRACKER_DISCONNECTED]: {
-      entity_id: DEVICE_TRACKER_DISCONNECTED,
-      platform: 'fritz',
-    },
     'sensor.battery': { device_id: SENSOR_BATTERY },
     'sensor.battery_warn': { device_id: SENSOR_BATTERY },
     'sensor.battery_error': { device_id: SENSOR_BATTERY },

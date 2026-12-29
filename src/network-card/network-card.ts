@@ -6,16 +6,18 @@ import {
   PropertyValues,
   TemplateResult,
 } from 'lit';
+import { Core } from 'cytoscape';
 import { getNetworkGraph } from './network-graph.js';
-import { createForceGraph } from './force-graph.js';
+import {
+  createCytoscapeGraph,
+  updateCytoscapeGraph,
+} from './cytoscape-graph.js';
 import { customElement, property } from 'lit/decorators.js';
 import {
   HomeAssistant,
   LovelaceConfigForm,
   LovelaceGridOptions,
 } from '../utilities/types.js';
-import ForceGraph from 'force-graph';
-import { ExtendedNodeObject } from './utilities.js';
 
 export interface NetworkCardConfig {
   installation: 'home' | 'parents';
@@ -29,7 +31,6 @@ export class NetworkCard extends LitElement {
     :host {
       display: block;
       height: 100%;
-      width: 100%;
       text-align: center;
     }
 
@@ -37,7 +38,7 @@ export class NetworkCard extends LitElement {
       position: fixed;
       inset: 0;
       height: 100%;
-      width: 100%;
+      text-align: initial;
     }
 
     :host(.editMode) > #graph {
@@ -109,7 +110,7 @@ export class NetworkCard extends LitElement {
     };
   }
 
-  private graph: ForceGraph | undefined = undefined;
+  private graph: Core | undefined = undefined;
 
   private resizeObserver: ResizeObserver | undefined = undefined;
 
@@ -129,7 +130,7 @@ export class NetworkCard extends LitElement {
       return;
     }
 
-    this.graph = createForceGraph(container);
+    this.graph = createCytoscapeGraph(container);
 
     this.classList.toggle('editMode', this.editMode);
     this.updateGraphData();
@@ -141,17 +142,7 @@ export class NetworkCard extends LitElement {
     }
 
     const updatedData = getNetworkGraph(this.hass, this.config);
-    const currentData = new Map(
-      this.graph.graphData().nodes.map((node) => [node.id, node]),
-    );
-
-    this.graph.graphData({
-      nodes: updatedData.nodes.map((node: ExtendedNodeObject) => ({
-        ...(currentData.get(node.id) ?? node),
-        group: node.group,
-      })),
-      links: updatedData.links,
-    });
+    updateCytoscapeGraph(this.graph, updatedData);
   }
 
   private initializeResizeObserver(): void {
@@ -161,13 +152,9 @@ export class NetworkCard extends LitElement {
       return;
     }
 
-    this.resizeObserver = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const { width, height } = entry.contentRect;
-
-        if (this.graph && width > 0 && height > 0) {
-          this.graph.width(width).height(height);
-        }
+    this.resizeObserver = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width > 0 && entry.contentRect.height > 0) {
+        this.graph?.resize().fit(undefined, 30);
       }
     });
 
@@ -207,6 +194,9 @@ export class NetworkCard extends LitElement {
 
     this.resizeObserver?.disconnect();
     this.resizeObserver = undefined;
+
+    this.graph?.destroy();
+    this.graph = undefined;
   }
 
   render(): TemplateResult {

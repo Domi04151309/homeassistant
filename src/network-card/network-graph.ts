@@ -1,5 +1,4 @@
 /* eslint-disable unicorn/no-break-in-nested-loop */
-import { GraphData } from 'force-graph';
 import {
   HomeAssistant,
   HomeAssistantDevice,
@@ -14,6 +13,7 @@ import {
   getFritzSmartIcon,
   getFritzSmartLabel,
   getMacIcon,
+  NetworkGraphData,
   UNKNOWN,
   UNKNOWN_ICON,
 } from './utilities.js';
@@ -22,7 +22,7 @@ import { CONFIG } from './config.js';
 export function getNetworkGraph(
   hass: HomeAssistant,
   config: NetworkCardConfig,
-): GraphData {
+): NetworkGraphData {
   const states = hass.states ?? {};
   const devices = Object.values(hass.devices ?? {}) as HomeAssistantDevice[];
   const entities = Object.values(hass.entities ?? {}) as HomeAssistantEntity[];
@@ -46,12 +46,12 @@ export function getNetworkGraph(
       icon: 'mdi:signal-cellular-3',
       group: 'hub',
     },
-    ...structuredClone(CONFIG[config.installation].nodes),
+    ...CONFIG[config.installation].nodes,
   ];
 
   const links = [
     { source: 'FRITZ!Box', target: 'FRITZ!Smart', label: 'internal' },
-    ...structuredClone(CONFIG[config.installation].links),
+    ...CONFIG[config.installation].links,
   ];
 
   const hasUplink = states[config.internet]?.state === 'on';
@@ -93,22 +93,22 @@ export function getNetworkGraph(
   }
 
   // Fritzbox integration
-  const fritzSmartDevices = new Set(
-    devices.filter(
-      (device) =>
-        device.model &&
-        device.model !== 'SmartHome Template' &&
-        device.identifiers?.some((id) => id[0] === 'fritzbox'),
-    ),
-  );
+  for (const device of devices) {
+    if (
+      !device.model ||
+      device.model === 'SmartHome Template' ||
+      !device.identifiers?.some((id) => id[0] === 'fritzbox')
+    ) {
+      continue;
+    }
 
-  for (const device of fritzSmartDevices) {
-    const isActive = entities
-      .filter((entity) => entity.device_id === device.id)
-      .some((entity) => {
-        const state = states[entity.entity_id ?? ''];
-        return !['unavailable', 'unknown'].includes(state?.state ?? '');
-      });
+    const isActive = entities.some(
+      (entity) =>
+        entity.device_id === device.id &&
+        !['unavailable', 'unknown'].includes(
+          states[entity.entity_id ?? '']?.state ?? '',
+        ),
+    );
 
     pushFritzBoxNode(device, isActive, nodes, links);
   }

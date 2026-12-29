@@ -74,6 +74,7 @@ export interface HomeAssistantState {
     latest_version?: string;
     supported_color_modes?: string[];
     supported_features?: number;
+    connected_to?: string;
     [key: string]: unknown;
   };
 }

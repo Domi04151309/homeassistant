@@ -1,10 +1,6 @@
-import { GraphData } from 'force-graph';
-import { ExtendedLinkObject, ExtendedNodeObject } from './utilities';
+import { NetworkGraphData } from './utilities';
 
-export const CONFIG: Record<
-  string,
-  GraphData<ExtendedNodeObject, ExtendedLinkObject>
-> = {
+export const CONFIG: Record<string, NetworkGraphData> = {
   home: {
     nodes: [
       {
