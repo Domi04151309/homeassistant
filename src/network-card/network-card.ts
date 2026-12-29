@@ -28,19 +28,28 @@ export class NetworkCard extends LitElement {
   static styles: CSSResult = css`
     :host {
       display: block;
-      inset: 0;
-      position: fixed;
-    }
-
-    :host(.editMode) {
       height: 100%;
-      position: static;
       width: 100%;
+      text-align: center;
     }
 
     #graph {
+      position: fixed;
+      inset: 0;
       height: 100%;
       width: 100%;
+    }
+
+    :host(.editMode) > #graph {
+      position: static;
+    }
+
+    a {
+      color: var(--secondary-text-color);
+    }
+
+    :host(.editMode) > a {
+      display: none;
     }
   `;
 
@@ -201,7 +210,15 @@ export class NetworkCard extends LitElement {
   }
 
   render(): TemplateResult {
-    return html`<div id="graph"></div>`;
+    return html`
+      <div id="graph"></div>
+      <a
+        href="/config/entities?status=disabled&entity_domain=device_tracker"
+        title="Disabled device trackers"
+      >
+        <ha-icon icon="mdi:eye-outline"></ha-icon>
+      </a>
+    `;
   }
 
   setConfig(config: Partial<NetworkCardConfig>): void {
@@ -214,15 +231,15 @@ export class NetworkCard extends LitElement {
   }
 
   getCardSize(): number {
-    return 12;
+    return 10;
   }
 
   getGridOptions(): LovelaceGridOptions {
     return {
-      rows: 12,
+      rows: 10,
       columns: 'full',
-      min_rows: 12,
-      max_rows: 12,
+      min_rows: 0.5,
+      max_rows: 10,
     };
   }
 }
