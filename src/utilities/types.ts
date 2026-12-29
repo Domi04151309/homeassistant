@@ -68,7 +68,6 @@ export interface HomeAssistantState {
     title?: string;
     friendly_name?: string;
     mac?: string;
-    host_name?: string;
     connection_type?: string;
     icon?: string;
     installed_version?: string;
