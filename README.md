@@ -23,6 +23,11 @@ Custom Lovelace cards built with TypeScript, Lit, and Vite.
   - Generates a dashboard view for every Home Assistant area.
   - Groups devices, helpers, and automations into sections and includes an area header with temperature, humidity, and picture.
 
+## Included utilities
+
+- **More-info sort**:
+  - Visually sorts tiles alphabetically inside the Home Assistant more-info dialog using CSS `order` (skipped when `?edit` is in the URL).
+
 The repository also includes a small standalone preview in `index.html`. The preview uses mock home assistant data from `src/main.ts`, so it can be developed without a running home assistant instance.
 
 ## Development
