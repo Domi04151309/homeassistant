@@ -1,13 +1,27 @@
 import cytoscape, {
   BaseLayoutOptions,
   Core,
+  EdgeSingular,
   ElementDefinition,
 } from 'cytoscape';
 import dagre from 'cytoscape-dagre';
+// @ts-expect-error -- Missing types.
+import cola from 'cytoscape-cola';
 import { getMdiDataUri } from './mdi.js';
 import { getThemeColor, NetworkGraphData } from './utilities.js';
 
 cytoscape.use(dagre);
+// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+cytoscape.use(cola);
+
+export type GraphLayout = 'dagre' | 'cola';
+
+function isHubToHub(edge: EdgeSingular) {
+  return (
+    edge.source().data('group') === 'hub' &&
+    edge.target().data('group') === 'hub'
+  );
+}
 
 export function createCytoscapeGraph(element: HTMLElement): Core {
   const primaryColor = getThemeColor(element, '--primary-color');
@@ -99,7 +113,11 @@ export function createCytoscapeGraph(element: HTMLElement): Core {
   return cy;
 }
 
-export function updateCytoscapeGraph(cy: Core, data: NetworkGraphData): void {
+export function updateCytoscapeGraph(
+  cy: Core,
+  data: NetworkGraphData,
+  layout: GraphLayout,
+): void {
   const nodes = new Map(data.nodes.map((node) => [node.id, node]));
   const order = { disconnected: 0, hub: 1, device: 2 };
   const rank = (id: string) => order[nodes.get(id)?.group ?? 'device'];
@@ -130,26 +148,40 @@ export function updateCytoscapeGraph(cy: Core, data: NetworkGraphData): void {
 
   const elements = [...nodeElements, ...edgeElements];
   const key = JSON.stringify(elements);
+  const hasKeyChange = key !== cy.scratch('key');
+  const hasLayoutChange = layout !== cy.scratch('layout');
 
-  if (key === cy.scratch('key')) {
+  if (!hasKeyChange && !hasLayoutChange) {
     return;
   }
 
   // eslint-disable-next-line unicorn/consistent-boolean-name
-  const fit = cy.elements().length === 0;
+  const fit = cy.elements().length === 0 || hasLayoutChange;
 
-  cy.batch(() => {
-    cy.elements().remove();
-    cy.add(elements);
-  });
+  if (hasKeyChange) {
+    cy.batch(() => {
+      cy.elements().remove();
+      cy.add(elements);
+    });
+    cy.scratch('key', key);
+  }
 
-  cy.scratch('key', key);
+  cy.scratch('layout', layout);
 
   cy.layout({
-    name: 'dagre',
+    name: layout,
     rankDir: 'LR',
     nodeSep: 18,
     rankSep: 120,
     fit,
+    quality: 'proof',
+    randomize: true,
+    animate: hasLayoutChange,
+    animationDuration: 300,
+    avoidOverlap: true,
+    nodeSpacing: () => 4,
+    edgeLength: (edge: EdgeSingular) => (isHubToHub(edge) ? 600 : 95),
+    convergenceThreshold: 0.001,
+    maxSimulationTime: 4000,
   } as BaseLayoutOptions).run();
 }

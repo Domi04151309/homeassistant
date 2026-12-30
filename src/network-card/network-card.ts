@@ -10,9 +10,10 @@ import { Core } from 'cytoscape';
 import { getNetworkGraph } from './network-graph.js';
 import {
   createCytoscapeGraph,
+  GraphLayout,
   updateCytoscapeGraph,
 } from './cytoscape-graph.js';
-import { customElement, property } from 'lit/decorators.js';
+import { customElement, property, state } from 'lit/decorators.js';
 import {
   HomeAssistant,
   LovelaceConfigForm,
@@ -31,25 +32,37 @@ export class NetworkCard extends LitElement {
     :host {
       display: block;
       height: 100%;
-      text-align: center;
     }
 
     #graph {
       position: fixed;
       inset: 0;
       height: 100%;
-      text-align: initial;
     }
 
     :host(.editMode) > #graph {
       position: static;
     }
 
-    a {
-      color: var(--secondary-text-color);
+    .controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
     }
 
-    :host(.editMode) > a {
+    a,
+    button {
+      display: block;
+      font: inherit;
+      color: var(--secondary-text-color);
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    :host(.editMode) > .controls {
       display: none;
     }
   `;
@@ -114,6 +127,9 @@ export class NetworkCard extends LitElement {
 
   private resizeObserver: ResizeObserver | undefined = undefined;
 
+  @state()
+  private graphLayout: GraphLayout = 'dagre';
+
   @property({ attribute: false })
   public hass: HomeAssistant | undefined = undefined;
 
@@ -142,7 +158,7 @@ export class NetworkCard extends LitElement {
     }
 
     const updatedData = getNetworkGraph(this.hass, this.config);
-    updateCytoscapeGraph(this.graph, updatedData);
+    updateCytoscapeGraph(this.graph, updatedData, this.graphLayout);
   }
 
   private initializeResizeObserver(): void {
@@ -184,7 +200,10 @@ export class NetworkCard extends LitElement {
       this.classList.toggle('editMode', this.editMode);
     }
 
-    if (changedProperties.has('hass') && this.hass) {
+    if (
+      (changedProperties.has('hass') && this.hass) ||
+      changedProperties.has('graphLayout')
+    ) {
       this.updateGraphData();
     }
   }
@@ -202,12 +221,32 @@ export class NetworkCard extends LitElement {
   render(): TemplateResult {
     return html`
       <div id="graph"></div>
-      <a
-        href="/config/entities?status=disabled&entity_domain=device_tracker"
-        title="Disabled device trackers"
-      >
-        <ha-icon icon="mdi:eye-outline"></ha-icon>
-      </a>
+      <div class="controls">
+        <button
+          type="button"
+          title="Directed graph"
+          @click=${() => {
+            this.graphLayout = 'dagre';
+          }}
+        >
+          <ha-icon icon="mdi:graph-outline"></ha-icon>
+        </button>
+        <button
+          type="button"
+          title="Force graph"
+          @click=${() => {
+            this.graphLayout = 'cola';
+          }}
+        >
+          <ha-icon icon="mdi:chart-timeline-variant"></ha-icon>
+        </button>
+        <a
+          href="/config/entities?status=disabled&entity_domain=device_tracker"
+          title="Disabled device trackers"
+        >
+          <ha-icon icon="mdi:eye-outline"></ha-icon>
+        </a>
+      </div>
     `;
   }
 
