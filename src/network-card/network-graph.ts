@@ -96,7 +96,7 @@ export function getNetworkGraph(
   for (const device of devices) {
     if (
       !device.model ||
-      device.model === 'SmartHome Template' ||
+      ['SmartHome Template', 'SmartHome Routine'].includes(device.model) ||
       !device.identifiers?.some((id) => id[0] === 'fritzbox')
     ) {
       continue;
