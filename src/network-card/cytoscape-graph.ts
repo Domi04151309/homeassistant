@@ -52,7 +52,7 @@ export function createCytoscapeGraph(element: HTMLElement): Core {
       {
         selector: 'node[group = "disconnected"]',
         style: {
-          'background-color': primaryBackgroundColor,
+          'background-color': 'transparent',
           'background-image': (element) =>
             getMdiDataUri(
               element.data('icon') as string | undefined,
@@ -101,12 +101,12 @@ export function createCytoscapeGraph(element: HTMLElement): Core {
 
 export function updateCytoscapeGraph(cy: Core, data: NetworkGraphData): void {
   const nodes = new Map(data.nodes.map((node) => [node.id, node]));
+  const order = { disconnected: 0, hub: 1, device: 2 };
+  const rank = (id: string) => order[nodes.get(id)?.group ?? 'device'];
 
   const nodeElements: ElementDefinition[] = data.nodes
     .toSorted(
-      (a, b) =>
-        Number(b.group === 'disconnected') -
-          Number(a.group === 'disconnected') || b.name.localeCompare(a.name),
+      (a, b) => order[a.group] - order[b.group] || b.name.localeCompare(a.name),
     )
     .map((node) => ({ data: node }));
 
@@ -114,8 +114,7 @@ export function updateCytoscapeGraph(cy: Core, data: NetworkGraphData): void {
     .filter((link) => nodes.has(link.source) && nodes.has(link.target))
     .toSorted(
       (a, b) =>
-        Number(nodes.get(b.target)?.group === 'disconnected') -
-          Number(nodes.get(a.target)?.group === 'disconnected') ||
+        rank(a.target) - rank(b.target) ||
         (nodes.get(b.target)?.name ?? '').localeCompare(
           nodes.get(a.target)?.name ?? '',
         ),
