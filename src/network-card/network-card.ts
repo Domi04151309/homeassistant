@@ -154,7 +154,7 @@ export class NetworkCard extends LitElement {
 
     this.resizeObserver = new ResizeObserver(([entry]) => {
       if (entry.contentRect.width > 0 && entry.contentRect.height > 0) {
-        this.graph?.resize().fit(undefined, 30);
+        this.graph?.resize();
       }
     });
 

@@ -136,6 +136,9 @@ export function updateCytoscapeGraph(cy: Core, data: NetworkGraphData): void {
     return;
   }
 
+  // eslint-disable-next-line unicorn/consistent-boolean-name
+  const fit = cy.elements().length === 0;
+
   cy.batch(() => {
     cy.elements().remove();
     cy.add(elements);
@@ -148,5 +151,6 @@ export function updateCytoscapeGraph(cy: Core, data: NetworkGraphData): void {
     rankDir: 'LR',
     nodeSep: 18,
     rankSep: 120,
+    fit,
   } as BaseLayoutOptions).run();
 }
