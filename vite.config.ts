@@ -2,10 +2,12 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   build: {
-    lib: {
-      entry: './src/components.ts',
-      formats: ['es'],
-      fileName: () => 'components.js',
+    chunkSizeWarningLimit: 4000,
+    rollupOptions: {
+      input: './src/components.ts',
+      output: {
+        entryFileNames: 'components.js',
+      },
     },
   },
 });
